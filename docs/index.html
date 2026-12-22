@@ -113,7 +113,7 @@ a:focus-visible {
   white-space: nowrap;
 }
 #about:active { filter: brightness(0.96); }
-/* ---------- Обложка: закреплена наверху ---------- */
+/* ---------- Обложка ---------- */
 #cover {
   flex: none;
   position: relative;
@@ -257,7 +257,7 @@ a:focus-visible {
 }
 #view::-webkit-scrollbar-thumb:hover,
 #modal-body::-webkit-scrollbar-thumb:hover { background: var(--accent); }
-/* ---------- Компоненты, создаваемые JS ---------- */
+/* ---------- Компоненты ---------- */
 .card {
   height: auto;
   margin: 0 0 12px;
@@ -442,7 +442,7 @@ progress::-moz-progress-bar {
   background: var(--accent);
   border-radius: 999px;
 }
-/* ---------- Карточка достопримечательности ---------- */
+/* ---------- Карточка места ---------- */
 .place-card {
   cursor: pointer;
   transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
@@ -490,7 +490,7 @@ progress::-moz-progress-bar {
   border-color: var(--accent);
 }
 .place-open svg { flex: none; }
-/* ---------- Фото-блок с заглушкой ---------- */
+/* ---------- Фото ---------- */
 .place-photo {
   position: relative;
   flex: none;
@@ -498,10 +498,7 @@ progress::-moz-progress-bar {
   border-radius: 12px;
   background: linear-gradient(135deg, var(--cover-1), var(--cover-2));
 }
-.place-photo.is-thumb {
-  width: 64px;
-  height: 64px;
-}
+.place-photo.is-thumb { width: 64px; height: 64px; }
 .place-photo.is-hero {
   height: clamp(180px, 32vh, 280px);
   border-radius: 14px;
@@ -533,11 +530,7 @@ progress::-moz-progress-bar {
 .place-photo.is-loaded .photo-fallback { visibility: hidden; }
 .is-thumb .photo-fallback svg { width: 24px; height: 24px; }
 .is-hero .photo-fallback svg { width: 40px; height: 40px; }
-.photo-hint {
-  font-size: 0.74rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
+.photo-hint { font-size: 0.74rem; font-weight: 600; line-height: 1.3; }
 .photo-fallback code {
   font-size: 0.72rem;
   line-height: 1.3;
@@ -558,21 +551,10 @@ progress::-moz-progress-bar {
 }
 .place-photo.is-loaded::after,
 .place-photo.is-failed::after { display: none; }
-@keyframes photo-shimmer {
-  to { transform: translateX(100%); }
-}
-/* ---------- Содержимое окна достопримечательности ---------- */
-.place-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 10px;
-}
-.place-tip {
-  margin: 0 0 10px;
-  font-size: 0.95rem;
-  line-height: 1.5;
-}
+@keyframes photo-shimmer { to { transform: translateX(100%); } }
+/* ---------- Окно места ---------- */
+.place-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.place-tip { margin: 0 0 10px; font-size: 0.95rem; line-height: 1.5; }
 .place-etiquette {
   margin: 0 0 12px;
   padding: 10px 12px;
@@ -587,11 +569,7 @@ progress::-moz-progress-bar {
   text-transform: uppercase;
   color: var(--accent);
 }
-.place-etiquette p {
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.45;
-}
+.place-etiquette p { margin: 0; font-size: 0.9rem; line-height: 1.45; }
 .place-visited { margin-top: 2px; }
 /* ---------- Модальное окно ---------- */
 #modal {
@@ -611,10 +589,7 @@ progress::-moz-progress-bar {
   box-shadow: 0 20px 60px rgba(30, 20, 12, 0.28);
   overflow: hidden;
 }
-#modal[open] {
-  display: flex;
-  flex-direction: column;
-}
+#modal[open] { display: flex; flex-direction: column; }
 #modal::backdrop { background: rgba(35, 25, 18, 0.5); }
 #modal-title {
   flex: none;
@@ -649,14 +624,13 @@ progress::-moz-progress-bar {
   border-radius: 12px;
 }
 #modal-close:active { filter: brightness(0.95); }
-/* ---------- Окно достопримечательности ---------- */
 #modal[data-kind="place"] {
   width: min(94vw, 420px);
   max-width: min(94vw, 420px);
   max-height: 90vh;
   max-height: 90dvh;
 }
-/* ---------- Почти полноэкранный режим для фразы ---------- */
+/* ---------- Полноэкранный режим фразы ---------- */
 #modal[data-kind="phrase"] {
   width: min(100%, 440px);
   max-width: none;
@@ -1260,7 +1234,38 @@ progress::-moz-progress-bar {
     "china": "assets/covers/china.jpg",
     "vietnam": "assets/covers/vietnam.jpg"
   },
-  "audio": {},
+  "audio": {
+    "china:0": "assets/audio/china_1.mp3",
+    "china:1": "assets/audio/china_2.mp3",
+    "china:2": "assets/audio/china_3.mp3",
+    "china:3": "assets/audio/china_4.mp3",
+    "china:4": "assets/audio/china_5.mp3",
+    "china:5": "assets/audio/china_6.mp3",
+    "china:6": "assets/audio/china_7.mp3",
+    "china:7": "assets/audio/china_8.mp3",
+    "china:8": "assets/audio/china_9.mp3",
+    "china:9": "assets/audio/china_10.mp3",
+    "china:10": "assets/audio/china_11.mp3",
+    "china:11": "assets/audio/china_12.mp3",
+    "china:12": "assets/audio/china_13.mp3",
+    "china:13": "assets/audio/china_14.mp3",
+    "china:14": "assets/audio/china_15.mp3",
+    "vietnam:0": "assets/audio/Vietnam_01.mp3",
+    "vietnam:1": "assets/audio/Vietnam_02.mp3",
+    "vietnam:2": "assets/audio/Vietnam_03.mp3",
+    "vietnam:3": "assets/audio/Vietnam_04.mp3",
+    "vietnam:4": "assets/audio/Vietnam_05.mp3",
+    "vietnam:5": "assets/audio/Vietnam_06.mp3",
+    "vietnam:6": "assets/audio/Vietnam_07.mp3",
+    "vietnam:7": "assets/audio/Vietnam_08.mp3",
+    "vietnam:8": "assets/audio/Vietnam_09.mp3",
+    "vietnam:9": "assets/audio/Vietnam_10.mp3",
+    "vietnam:10": "assets/audio/Vietnam_11.mp3",
+    "vietnam:11": "assets/audio/Vietnam_12.mp3",
+    "vietnam:12": "assets/audio/Vietnam_13.mp3",
+    "vietnam:13": "assets/audio/Vietnam_14.mp3",
+    "vietnam:14": "assets/audio/Vietnam_15.mp3"
+  },
   "routes": {
     "china:1:0": "assets/routes/china-1-1.jpg",
     "china:1:1": "assets/routes/china-1-2.jpg",
@@ -1287,7 +1292,9 @@ progress::-moz-progress-bar {
   var NO_AUDIO_MESSAGE = 'Для этой фразы нет офлайн-озвучки. Можно показать текст собеседнику';
   var STORAGE_VERSION = 'orient:v1';
   var PHOTO_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
+  var AUDIO_EXTENSIONS = ['mp3', 'ogg', 'm4a', 'wav'];
   var photoSeq = 0;
+  var audioResolved = {};
   var state = {
     country: 'china',
     tab: 'phrases',
@@ -1354,11 +1361,11 @@ progress::-moz-progress-bar {
     var str = String(value).toLowerCase();
     str = str.replace(/đ/g, 'd');
     if (typeof str.normalize === 'function') {
-      str = str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      str = str.normalize('NFD').replace(/[̀-ͯ]/g, '');
     }
     return str;
   }
-  /* ---------- Фото: пути, перебор расширений, заглушка ---------- */
+  /* ---------- Фото ---------- */
   function photoCandidates(path) {
     if (typeof path !== 'string' || !path.trim()) return [];
     var clean = path.trim();
@@ -1434,6 +1441,192 @@ progress::-moz-progress-bar {
     var mapped = map[country + ':' + dayKey + ':' + idx];
     if (typeof mapped === 'string' && mapped.trim()) return mapped.trim();
     return 'assets/routes/' + country + '-' + dayKey + '-' + (idx + 1) + '.jpg';
+  }
+  /* ---------- Аудио: подбор файла по имени ---------- */
+  function audioCandidates(country, index) {
+    var list = [];
+    function add(p) {
+      if (typeof p === 'string' && p.trim() && list.indexOf(p) === -1) list.push(p);
+    }
+    var key = country + ':' + index;
+    add(audioResolved[key]);
+    var mapped = (MEDIA && MEDIA.audio) ? MEDIA.audio[key] : '';
+    add(mapped);
+    var n = index + 1;
+    var padded = (n < 10 ? '0' : '') + n;
+    var capital = country.charAt(0).toUpperCase() + country.slice(1);
+    var names = [country, capital];
+    var nums = [String(n), padded];
+    for (var a = 0; a < names.length; a++) {
+      for (var b = 0; b < nums.length; b++) {
+        for (var c = 0; c < AUDIO_EXTENSIONS.length; c++) {
+          add('assets/audio/' + names[a] + '_' + nums[b] + '.' + AUDIO_EXTENSIONS[c]);
+        }
+      }
+    }
+    return list;
+  }
+  function stopAudio() {
+    speechToken++;
+    if (currentAudio) {
+      try {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+      } catch (e) {}
+      currentAudio = null;
+    }
+    if ('speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch (e) {}
+    }
+  }
+  function playPhrase(phrase, originalIndex) {
+    stopAudio();
+    setStatus('');
+    var token = speechToken;
+    var key = state.country + ':' + originalIndex;
+    var candidates = audioCandidates(state.country, originalIndex);
+    var attempt = 0;
+    function tryNext() {
+      if (token !== speechToken) return;
+      if (attempt >= candidates.length) {
+        speakPhrase(phrase, token);
+        return;
+      }
+      var path = candidates[attempt++];
+      var audio = new Audio();
+      audio.preload = 'auto';
+      currentAudio = audio;
+      var done = false;
+      function fail() {
+        if (done) return;
+        done = true;
+        audio.removeEventListener('error', fail);
+        if (currentAudio === audio) currentAudio = null;
+        try { audio.pause(); } catch (e) {}
+        audio.removeAttribute('src');
+        tryNext();
+      }
+      audio.addEventListener('error', fail);
+      audio.addEventListener('ended', function () {
+        if (currentAudio === audio) currentAudio = null;
+      });
+      audio.src = path;
+      var result;
+      try {
+        result = audio.play();
+      } catch (e) {
+        fail();
+        return;
+      }
+      if (result && typeof result.then === 'function') {
+        result.then(function () {
+          if (token !== speechToken) return;
+          audioResolved[key] = path;
+        }).catch(function () {
+          if (token !== speechToken) return;
+          fail();
+        });
+      } else {
+        audioResolved[key] = path;
+      }
+    }
+    tryNext();
+  }
+  function normalizeLang(lang) {
+    return String(lang || '').toLowerCase().replace(/_/g, '-');
+  }
+  function pickLocalVoice(voices, country) {
+    if (!voices || !voices.length) return null;
+    var local = [];
+    for (var i = 0; i < voices.length; i++) {
+      if (voices[i] && voices[i].localService) {
+        local.push(voices[i]);
+      }
+    }
+    if (!local.length) return null;
+    if (country === 'china') {
+      for (var j = 0; j < local.length; j++) {
+        var v = local[j];
+        var lang = normalizeLang(v.lang);
+        if (
+          lang === 'zh-cn' || lang.indexOf('zh-cn-') === 0 ||
+          lang === 'zh-hans' || lang.indexOf('zh-hans-') === 0 ||
+          lang === 'cmn-hans' || lang.indexOf('cmn-hans-') === 0 ||
+          lang === 'cmn-cn' || lang.indexOf('cmn-cn-') === 0
+        ) {
+          return v;
+        }
+      }
+      return null;
+    }
+    if (country === 'vietnam') {
+      for (var k = 0; k < local.length; k++) {
+        var vv = local[k];
+        var l = normalizeLang(vv.lang);
+        if (l === 'vi' || l.indexOf('vi-') === 0) {
+          return vv;
+        }
+      }
+      return null;
+    }
+    return null;
+  }
+  function getVoicesAsync(callback) {
+    var synth = window.speechSynthesis;
+    var voices = [];
+    try {
+      voices = synth.getVoices() || [];
+    } catch (e) {
+      voices = [];
+    }
+    if (voices.length) {
+      callback(voices);
+      return;
+    }
+    var done = false;
+    var finish = function () {
+      if (done) return;
+      done = true;
+      try {
+        synth.removeEventListener('voiceschanged', finish);
+      } catch (e) {}
+      var list = [];
+      try {
+        list = synth.getVoices() || [];
+      } catch (e) {}
+      callback(list);
+    };
+    try {
+      synth.addEventListener('voiceschanged', finish);
+    } catch (e) {}
+    setTimeout(finish, 1200);
+  }
+  function speakPhrase(phrase, token) {
+    if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
+      if (token === speechToken) setStatus(NO_AUDIO_MESSAGE);
+      return;
+    }
+    getVoicesAsync(function (voices) {
+      if (token !== speechToken) return;
+      var voice = pickLocalVoice(voices, state.country);
+      if (!voice) {
+        setStatus(NO_AUDIO_MESSAGE);
+        return;
+      }
+      try {
+        var utter = new window.SpeechSynthesisUtterance(phrase.orig || '');
+        utter.voice = voice;
+        utter.lang = voice.lang || (state.country === 'china' ? 'zh-CN' : 'vi-VN');
+        utter.onerror = function () {
+          if (token === speechToken) setStatus(NO_AUDIO_MESSAGE);
+        };
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        if (token === speechToken) setStatus(NO_AUDIO_MESSAGE);
+      }
+    });
   }
   /* ---------- Шапка, обложка, навигация ---------- */
   function updateTabbar() {
@@ -1662,163 +1855,6 @@ progress::-moz-progress-bar {
     actions.appendChild(speakBtn);
     card.appendChild(actions);
     return card;
-  }
-  /* ---------- Аудио и озвучка ---------- */
-  function getAudioPath(country, index) {
-    if (!MEDIA || !MEDIA.audio) return '';
-    var path = MEDIA.audio[country + ':' + index];
-    if (typeof path === 'string' && path.trim()) return path;
-    return '';
-  }
-  function stopAudio() {
-    speechToken++;
-    if (currentAudio) {
-      try {
-        currentAudio.pause();
-        currentAudio.currentTime = 0;
-      } catch (e) {}
-      currentAudio = null;
-    }
-    if ('speechSynthesis' in window) {
-      try {
-        window.speechSynthesis.cancel();
-      } catch (e) {}
-    }
-  }
-  function playPhrase(phrase, originalIndex) {
-    stopAudio();
-    setStatus('');
-    var token = speechToken;
-    var path = getAudioPath(state.country, originalIndex);
-    if (path) {
-      var audio = null;
-      try {
-        audio = new Audio(path);
-      } catch (e) {
-        audio = null;
-      }
-      if (audio) {
-        currentAudio = audio;
-        var fellBack = false;
-        var fallback = function () {
-          if (fellBack) return;
-          fellBack = true;
-          if (currentAudio === audio) currentAudio = null;
-          if (token !== speechToken) return;
-          speakPhrase(phrase, token);
-        };
-        audio.addEventListener('error', fallback);
-        audio.addEventListener('ended', function () {
-          if (currentAudio === audio) currentAudio = null;
-        });
-        var playResult;
-        try {
-          playResult = audio.play();
-        } catch (e) {
-          fallback();
-          return;
-        }
-        if (playResult && typeof playResult.catch === 'function') {
-          playResult.catch(fallback);
-        }
-        return;
-      }
-    }
-    speakPhrase(phrase, token);
-  }
-  function normalizeLang(lang) {
-    return String(lang || '').toLowerCase().replace(/_/g, '-');
-  }
-  function pickLocalVoice(voices, country) {
-    if (!voices || !voices.length) return null;
-    var local = [];
-    for (var i = 0; i < voices.length; i++) {
-      if (voices[i] && voices[i].localService) {
-        local.push(voices[i]);
-      }
-    }
-    if (!local.length) return null;
-    if (country === 'china') {
-      for (var j = 0; j < local.length; j++) {
-        var v = local[j];
-        var lang = normalizeLang(v.lang);
-        if (
-          lang === 'zh-cn' || lang.indexOf('zh-cn-') === 0 ||
-          lang === 'zh-hans' || lang.indexOf('zh-hans-') === 0 ||
-          lang === 'cmn-hans' || lang.indexOf('cmn-hans-') === 0 ||
-          lang === 'cmn-cn' || lang.indexOf('cmn-cn-') === 0
-        ) {
-          return v;
-        }
-      }
-      return null;
-    }
-    if (country === 'vietnam') {
-      for (var k = 0; k < local.length; k++) {
-        var vv = local[k];
-        var l = normalizeLang(vv.lang);
-        if (l === 'vi' || l.indexOf('vi-') === 0) {
-          return vv;
-        }
-      }
-      return null;
-    }
-    return null;
-  }
-  function getVoicesAsync(callback) {
-    var synth = window.speechSynthesis;
-    var voices = [];
-    try {
-      voices = synth.getVoices() || [];
-    } catch (e) {
-      voices = [];
-    }
-    if (voices.length) {
-      callback(voices);
-      return;
-    }
-    var done = false;
-    var finish = function () {
-      if (done) return;
-      done = true;
-      try {
-        synth.removeEventListener('voiceschanged', finish);
-      } catch (e) {}
-      var list = [];
-      try {
-        list = synth.getVoices() || [];
-      } catch (e) {}
-      callback(list);
-    };
-    try {
-      synth.addEventListener('voiceschanged', finish);
-    } catch (e) {}
-    setTimeout(finish, 1200);
-  }
-  function speakPhrase(phrase, token) {
-    if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
-      if (token === speechToken) setStatus(NO_AUDIO_MESSAGE);
-      return;
-    }
-    getVoicesAsync(function (voices) {
-      if (token !== speechToken) return;
-      var voice = pickLocalVoice(voices, state.country);
-      if (!voice) {
-        setStatus(NO_AUDIO_MESSAGE);
-        return;
-      }
-      try {
-        var utter = new window.SpeechSynthesisUtterance(phrase.orig || '');
-        utter.voice = voice;
-        utter.lang = voice.lang || (state.country === 'china' ? 'zh-CN' : 'vi-VN');
-        utter.onerror = function () {
-          if (token === speechToken) setStatus(NO_AUDIO_MESSAGE);
-        };
-        window.speechSynthesis.speak(utter);
-      } catch (e) {
-        if (token === speechToken) setStatus(NO_AUDIO_MESSAGE);
-      }
-    });
   }
   /* ---------- Маршрут ---------- */
   function routeKey(country, dayKey, index) {
