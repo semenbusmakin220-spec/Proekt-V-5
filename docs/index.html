@@ -2,577 +2,713 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light">
 <title>Восточный компас</title>
 <style>
-  *, *::before, *::after { box-sizing: border-box; }
-
-  html {
-    background: #efe8dc;
-    -webkit-text-size-adjust: 100%;
-  }
-
-  html, body {
-    margin: 0;
-    padding: 0;
-  }
-
-  body {
-    --bg: #fbf6ef;
-    --surface: #fffdf9;
-    --text: #2a211c;
-    --muted: #73655c;
-    --border: #e6dbcd;
-    --accent: #b5502a;
-    --accent-soft: #f7e3d7;
-    --cover-1: #eaa877;
-    --cover-2: #b5502a;
-
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
-    font-size: 16px;
-    line-height: 1.4;
-    color: var(--text);
-    background: var(--bg);
-
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    max-width: 440px;
-    margin: 0 auto;
-    height: 100vh;
-    height: 100dvh;
-    min-height: 460px;
-    overflow: hidden;
-    overflow-x: hidden;
-  }
-
-  body[data-country="china"] {
-    --accent: #b5502a;
-    --accent-soft: #f7e3d7;
-    --cover-1: #eaa877;
-    --cover-2: #b5502a;
-  }
-
-  body[data-country="vietnam"] {
-    --accent: #1f5c3a;
-    --accent-soft: #dcece1;
-    --cover-1: #63a87d;
-    --cover-2: #1f5c3a;
-  }
-
-  button, select, input {
-    font: inherit;
-  }
-
-  button {
-    cursor: pointer;
-  }
-
-  button:focus-visible,
-  select:focus-visible,
-  input:focus-visible,
-  a:focus-visible {
-    outline: 3px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  /* ---------- Шапка ---------- */
-
-  .app-header {
-    flex: none;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 10px;
-    padding: 10px 16px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-  }
-
-  .app-title {
-    margin: 0;
-    font-size: 1.05rem;
-    line-height: 1.2;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    color: var(--text);
-    flex: 1 1 auto;
-  }
-
-  .header-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex: 0 1 auto;
-    min-width: 0;
-  }
-
-  #country {
-    min-height: 40px;
-    max-width: 100%;
-    padding: 6px 10px;
-    font-size: 1rem;
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-  }
-
-  #about {
-    min-height: 40px;
-    padding: 6px 12px;
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: var(--accent);
-    background: var(--accent-soft);
-    border: 1px solid transparent;
-    border-radius: 10px;
-    white-space: nowrap;
-  }
-
-  #about:active {
-    filter: brightness(0.96);
-  }
-
-  /* ---------- Обложка ---------- */
-
-  #cover {
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  background: #efe8dc;
+  -webkit-text-size-adjust: 100%;
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  overscroll-behavior: none;
+}
+body {
+  --bg: #fbf6ef;
+  --surface: #fffdf9;
+  --text: #2a211c;
+  --muted: #73655c;
+  --border: #e6dbcd;
+  --accent: #b5502a;
+  --accent-soft: #f7e3d7;
+  --cover-1: #eaa877;
+  --cover-2: #b5502a;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overflow-x: hidden;
+}
+body[data-country="china"] {
+  --accent: #b5502a;
+  --accent-soft: #f7e3d7;
+  --cover-1: #eaa877;
+  --cover-2: #b5502a;
+}
+body[data-country="vietnam"] {
+  --accent: #1f5c3a;
+  --accent-soft: #dcece1;
+  --cover-1: #63a87d;
+  --cover-2: #1f5c3a;
+}
+button, select, input { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+/* ---------- Шапка ---------- */
+.app-header {
+  flex: none;
   position: relative;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 10px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.app-title {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  flex: 1 1 auto;
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+#country {
+  min-height: 40px;
+  max-width: 100%;
+  padding: 6px 10px;
+  font-size: 1rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+#about {
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+#about:active { filter: brightness(0.96); }
+/* ---------- Обложка: закреплена наверху ---------- */
+#cover {
+  flex: none;
+  position: relative;
+  z-index: 20;
   height: 78px;
-  margin: 0 0 12px;      /* боковые поля теперь даёт padding у #view */
+  margin: 10px 16px 0;
   border-radius: 16px;
   overflow: hidden;
   background: linear-gradient(135deg, var(--cover-1), var(--cover-2));
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
 }
-
-  #cover-img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
+#cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+#cover.has-photo #cover-img { opacity: 1; }
+#cover-img[hidden] { display: none; }
+#cover-mark {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 56px;
+  height: 56px;
+  opacity: 0.5;
+  pointer-events: none;
+}
+#cover.has-photo #cover-mark { opacity: 0.35; }
+#cover-caption {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  padding: 4px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fff;
+  background: rgba(30, 20, 12, 0.38);
+  border-radius: 999px;
+  max-width: calc(100% - 90px);
+  overflow-wrap: anywhere;
+}
+/* ---------- Область контента ---------- */
+#view {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  contain: paint;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 12px 16px 20px;
+}
+/* ---------- Строка статуса ---------- */
+#status {
+  flex: none;
+  position: relative;
+  z-index: 30;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  padding: 4px 16px;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--muted);
+  background: var(--bg);
+  border-top: 1px dashed var(--border);
+  overflow-wrap: anywhere;
+}
+#status:not(:empty) {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+/* ---------- Нижняя навигация ---------- */
+#tabbar {
+  flex: none;
+  position: relative;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 6px 8px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+#tabbar button {
+  min-height: 52px;
+  padding: 6px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+#tabbar button.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+#tabbar button:active { filter: brightness(0.97); }
+/* ---------- Подпись ---------- */
+.app-footer {
+  flex: none;
+  position: relative;
+  z-index: 30;
+  margin: 0;
+  padding: 6px 16px calc(8px + env(safe-area-inset-bottom));
+  font-size: 0.7rem;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--muted);
+  background: var(--surface);
+}
+/* ---------- Полосы прокрутки ---------- */
+#view, #modal-body {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+#view::-webkit-scrollbar,
+#modal-body::-webkit-scrollbar { width: 8px; }
+#view::-webkit-scrollbar-track,
+#modal-body::-webkit-scrollbar-track { background: transparent; }
+#view::-webkit-scrollbar-thumb,
+#modal-body::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+#view::-webkit-scrollbar-thumb:hover,
+#modal-body::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+/* ---------- Компоненты, создаваемые JS ---------- */
+.card {
+  height: auto;
+  margin: 0 0 12px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(60, 40, 20, 0.04);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.card:last-child { margin-bottom: 0; }
+.card h2, .card h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  line-height: 1.35;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.card p {
+  margin: 0 0 8px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.card p:last-child { margin-bottom: 0; }
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow-wrap: anywhere;
+}
+.chip.active,
+.chip[aria-pressed="true"] {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.chip input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.chip.active input[type="checkbox"] { accent-color: #fff; }
+.orig {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+  line-height: 1.45;
+  font-weight: 700;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.muted {
+  margin: 0 0 6px;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.actions button, .actions a {
+  flex: 1 1 140px;
+  min-height: 48px;
+  padding: 10px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.actions .primary,
+.actions button.primary {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.badge-soft {
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.quiz-option {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin: 0 0 8px;
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.quiz-option:last-child { margin-bottom: 0; }
+.quiz-option.active,
+.quiz-option[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+input[type="search"] {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  appearance: none;
+  -webkit-appearance: none;
+}
+input[type="search"]::placeholder { color: var(--muted); }
+progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin: 0 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  appearance: none;
+  -webkit-appearance: none;
+  overflow: hidden;
+}
+progress::-webkit-progress-bar {
+  background: var(--accent-soft);
+  border-radius: 999px;
+}
+progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 999px;
+}
+progress::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: 999px;
+}
+/* ---------- Карточка достопримечательности ---------- */
+.place-card {
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.place-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(60, 40, 20, 0.10);
+}
+.place-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.place-headtext {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.place-headtext h3 { margin: 4px 0 0; }
+.place-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+.place-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.place-open:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.place-open svg { flex: none; }
+/* ---------- Фото-блок с заглушкой ---------- */
+.place-photo {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--cover-1), var(--cover-2));
+}
+.place-photo.is-thumb {
+  width: 64px;
+  height: 64px;
+}
+.place-photo.is-hero {
+  height: clamp(180px, 32vh, 280px);
+  border-radius: 14px;
+  margin: 0 0 12px;
+}
+.place-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.place-photo.is-loaded img { opacity: 1; }
+.photo-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.92);
+  text-align: center;
+  padding: 8px;
+}
+.place-photo.is-loaded .photo-fallback { visibility: hidden; }
+.is-thumb .photo-fallback svg { width: 24px; height: 24px; }
+.is-hero .photo-fallback svg { width: 40px; height: 40px; }
+.photo-hint {
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.photo-fallback code {
+  font-size: 0.72rem;
+  line-height: 1.3;
+  padding: 3px 8px;
+  background: rgba(20, 12, 8, 0.28);
+  border-radius: 8px;
+  max-width: 94%;
+  overflow-wrap: anywhere;
+}
+.place-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.22) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: photo-shimmer 1.4s ease-in-out infinite;
+  pointer-events: none;
+}
+.place-photo.is-loaded::after,
+.place-photo.is-failed::after { display: none; }
+@keyframes photo-shimmer {
+  to { transform: translateX(100%); }
+}
+/* ---------- Содержимое окна достопримечательности ---------- */
+.place-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.place-tip {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.place-etiquette {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  background: var(--accent-soft);
+  border-radius: 12px;
+}
+.place-etiquette h4 {
+  margin: 0 0 4px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.place-etiquette p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.place-visited { margin-top: 2px; }
+/* ---------- Модальное окно ---------- */
+#modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  margin: auto;
+  width: min(92vw, 420px);
+  max-width: min(92vw, 420px);
+  max-height: 85vh;
+  max-height: 85dvh;
+  padding: 0;
+  color: var(--text);
+  background: var(--surface);
+  border: 0;
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(30, 20, 12, 0.28);
+  overflow: hidden;
+}
+#modal[open] {
+  display: flex;
+  flex-direction: column;
+}
+#modal::backdrop { background: rgba(35, 25, 18, 0.5); }
+#modal-title {
+  flex: none;
+  margin: 0;
+  padding: 14px 18px 0;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+#modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 12px 18px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+#modal-body > :last-child { margin-bottom: 0; }
+#modal-close {
+  flex: none;
+  min-height: 48px;
+  margin: 10px 18px calc(14px + env(safe-area-inset-bottom));
+  padding: 10px 16px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 12px;
+}
+#modal-close:active { filter: brightness(0.95); }
+/* ---------- Окно достопримечательности ---------- */
+#modal[data-kind="place"] {
+  width: min(94vw, 420px);
+  max-width: min(94vw, 420px);
+  max-height: 90vh;
+  max-height: 90dvh;
+}
+/* ---------- Почти полноэкранный режим для фразы ---------- */
+#modal[data-kind="phrase"] {
+  width: min(100%, 440px);
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 auto;
+  border-radius: 0;
+}
+#modal[data-kind="phrase"] #modal-title {
+  padding: 10px 20px 0;
+  font-size: 0.95rem;
+  text-align: center;
+  color: var(--muted);
+}
+#modal[data-kind="phrase"] #modal-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 16px 20px;
+  overflow-y: auto;
+}
+#modal[data-kind="phrase"] #modal-body .orig {
+  margin: 0;
+  font-size: clamp(2.1rem, 11vw, 3.6rem);
+  line-height: 1.25;
+  font-weight: 800;
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+#modal[data-kind="phrase"] #modal-close {
+  min-height: 52px;
+  margin: 10px 20px calc(14px + env(safe-area-inset-bottom));
+}
+@media (min-width: 480px) {
+  body {
+    box-shadow: 0 0 0 1px rgba(80, 60, 40, 0.08), 0 12px 40px rgba(60, 40, 20, 0.10);
   }
-
-  #cover-img[hidden] {
-    display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
-
-  /* ---------- Область контента ---------- */
-
-  #view {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
-    padding: 12px 16px 20px;
-  }
-
-  /* ---------- Строка статуса ---------- */
-
-  #status {
-    flex: none;
-    min-height: 28px;
-    display: flex;
-    align-items: center;
-    padding: 4px 16px;
-    font-size: 0.8rem;
-    line-height: 1.3;
-    color: var(--muted);
-    background: var(--bg);
-    border-top: 1px dashed var(--border);
-    overflow-wrap: anywhere;
-  }
-
-  #status:not(:empty) {
-    color: var(--text);
-    background: var(--accent-soft);
-  }
-
-  /* ---------- Нижняя навигация ---------- */
-
-  #tabbar {
-    flex: none;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 4px;
-    padding: 6px 8px;
-    background: var(--surface);
-    border-top: 1px solid var(--border);
-  }
-
-  #tabbar button {
-    min-height: 52px;
-    padding: 6px 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    font-size: 0.82rem;
-    font-weight: 700;
-    line-height: 1.2;
-    color: var(--muted);
-    background: transparent;
-    border: 0;
-    border-radius: 12px;
-    overflow-wrap: anywhere;
-  }
-
-  #tabbar button.active {
-    color: var(--accent);
-    background: var(--accent-soft);
-  }
-
-  #tabbar button:active {
-    filter: brightness(0.97);
-  }
-
-  /* ---------- Подпись ---------- */
-
-  .app-footer {
-    flex: none;
-    margin: 0;
-    padding: 6px 16px calc(8px + env(safe-area-inset-bottom));
-    font-size: 0.7rem;
-    line-height: 1.3;
-    text-align: center;
-    color: var(--muted);
-    background: var(--surface);
-  }
-
-  /* ---------- Компоненты, создаваемые JS ---------- */
-
-  .card {
-    height: auto;
-    margin: 0 0 12px;
-    padding: 14px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    box-shadow: 0 1px 2px rgba(60, 40, 20, 0.04);
-    overflow-wrap: anywhere;
-    word-break: break-word;
-  }
-
-  .card:last-child {
-    margin-bottom: 0;
-  }
-
-  .card h2,
-  .card h3 {
-    margin: 0 0 6px;
-    font-size: 1rem;
-    line-height: 1.35;
-    font-weight: 700;
-    overflow-wrap: anywhere;
-  }
-
-  .card p {
-    margin: 0 0 8px;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-  }
-
-  .card p:last-child {
-    margin-bottom: 0;
-  }
-
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 0 0 12px;
-  }
-
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    min-height: 40px;
-    padding: 8px 14px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    line-height: 1.2;
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    overflow-wrap: anywhere;
-  }
-
-  .chip.active,
-  .chip[aria-pressed="true"] {
-    color: #fff;
-    background: var(--accent);
-    border-color: var(--accent);
-  }
-
-  .orig {
-    margin: 0 0 6px;
-    font-size: 1.15rem;
-    line-height: 1.45;
-    font-weight: 700;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-  }
-
-  .muted {
-    margin: 0 0 6px;
-    font-size: 0.88rem;
-    line-height: 1.4;
-    color: var(--muted);
-    overflow-wrap: anywhere;
-  }
-
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 10px;
-  }
-
-  .actions button,
-  .actions a {
-    flex: 1 1 140px;
-    min-height: 48px;
-    padding: 10px 14px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    font-size: 0.95rem;
-    font-weight: 700;
-    line-height: 1.25;
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    text-decoration: none;
-    overflow-wrap: anywhere;
-  }
-
-  .actions .primary,
-  .actions button.primary {
-    color: #fff;
-    background: var(--accent);
-    border-color: var(--accent);
-  }
-
-  .badge {
-    display: inline-block;
-    padding: 2px 8px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    line-height: 1.5;
-    letter-spacing: 0.02em;
-    color: var(--accent);
-    background: var(--accent-soft);
-    border-radius: 999px;
-    white-space: nowrap;
-  }
-
-  .quiz-option {
-    display: block;
-    width: 100%;
-    min-height: 48px;
-    margin: 0 0 8px;
-    padding: 12px 14px;
-    text-align: left;
-    font-size: 0.95rem;
-    line-height: 1.4;
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow-wrap: anywhere;
-  }
-
-  .quiz-option:last-child {
-    margin-bottom: 0;
-  }
-
-  .quiz-option.active,
-  .quiz-option[aria-pressed="true"] {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-  }
-
-  input[type="search"] {
-    display: block;
-    width: 100%;
-    min-height: 48px;
-    margin: 0 0 12px;
-    padding: 10px 14px;
-    font-size: 16px;
-    line-height: 1.3;
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    appearance: none;
-    -webkit-appearance: none;
-  }
-
-  input[type="search"]::placeholder {
-    color: var(--muted);
-  }
-
-  progress {
-    display: block;
-    width: 100%;
-    height: 10px;
-    margin: 0 0 12px;
-    border: 0;
-    border-radius: 999px;
-    background: var(--accent-soft);
-    color: var(--accent);
-    appearance: none;
-    -webkit-appearance: none;
-    overflow: hidden;
-  }
-
-  progress::-webkit-progress-bar {
-    background: var(--accent-soft);
-    border-radius: 999px;
-  }
-
-  progress::-webkit-progress-value {
-    background: var(--accent);
-    border-radius: 999px;
-  }
-
-  progress::-moz-progress-bar {
-    background: var(--accent);
-    border-radius: 999px;
-  }
-
-  /* ---------- Модальное окно ---------- */
-
-  #modal {
-    position: fixed;
-    inset: 0;
-    margin: auto;
-    width: min(92vw, 420px);
-    max-width: min(92vw, 420px);
-    max-height: 85vh;
-    max-height: 85dvh;
-    padding: 0;
-    color: var(--text);
-    background: var(--surface);
-    border: 0;
-    border-radius: 18px;
-    box-shadow: 0 20px 60px rgba(30, 20, 12, 0.28);
-    overflow: hidden;
-  }
-
-  #modal[open] {
-    display: flex;
-    flex-direction: column;
-  }
-
-  #modal::backdrop {
-    background: rgba(35, 25, 18, 0.5);
-  }
-
-  #modal-title {
-    flex: none;
-    margin: 0;
-    padding: 14px 18px 0;
-    font-size: 1.05rem;
-    line-height: 1.3;
-    font-weight: 800;
-    overflow-wrap: anywhere;
-  }
-
-  #modal-body {
-    flex: 1 1 auto;
-    min-height: 0;
-    padding: 12px 18px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-  }
-
-  #modal-body > :last-child {
-    margin-bottom: 0;
-  }
-
-  #modal-close {
-    flex: none;
-    min-height: 48px;
-    margin: 10px 18px calc(14px + env(safe-area-inset-bottom));
-    padding: 10px 16px;
-    font-size: 0.98rem;
-    font-weight: 700;
-    color: #fff;
-    background: var(--accent);
-    border: 0;
-    border-radius: 12px;
-  }
-
-  #modal-close:active {
-    filter: brightness(0.95);
-  }
-
-  /* ---------- Почти полноэкранный режим для фразы ---------- */
-
-  #modal[data-kind="phrase"] {
-    width: 100%;
-    max-width: none;
-    height: 100vh;
-    height: 100dvh;
-    max-height: none;
-    margin: 0;
-    border-radius: 0;
-  }
-
-  #modal[data-kind="phrase"] #modal-title {
-    padding: 10px 20px 0;
-    font-size: 0.95rem;
-    text-align: center;
-    color: var(--muted);
-  }
-
-  #modal[data-kind="phrase"] #modal-body {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 16px 20px;
-    overflow-y: auto;
-  }
-
-  #modal[data-kind="phrase"] #modal-body .orig {
-    margin: 0;
-    font-size: clamp(2.1rem, 11vw, 3.6rem);
-    line-height: 1.25;
-    font-weight: 800;
-    text-align: center;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-  }
-
-  #modal[data-kind="phrase"] #modal-close {
-    min-height: 52px;
-    margin: 10px 20px calc(14px + env(safe-area-inset-bottom));
-  }
-
-  @media (min-width: 480px) {
-    body {
-      box-shadow: 0 0 0 1px rgba(80, 60, 40, 0.08), 0 12px 40px rgba(60, 40, 20, 0.10);
-    }
-  }
+  .place-card:hover { transform: none; }
+}
 </style>
 </head>
 <body data-country="china">
-
 <header class="app-header">
   <h1 class="app-title">Восточный компас</h1>
   <div class="header-actions">
@@ -583,30 +719,30 @@
     <button id="about" type="button">О проекте</button>
   </div>
 </header>
-
-<main id="view">
-  <div id="cover">
-    <img id="cover-img" alt="" hidden>
-  </div>
-</main>
-
+<div id="cover">
+  <img id="cover-img" alt="" hidden>
+  <svg id="cover-mark" viewBox="0 0 64 64" aria-hidden="true">
+    <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+    <path d="M32 10 L37 32 L32 54 L27 32 Z" fill="rgba(255,255,255,0.75)"/>
+    <path d="M10 32 L32 27 L54 32 L32 37 Z" fill="rgba(255,255,255,0.35)"/>
+    <circle cx="32" cy="32" r="3" fill="rgba(255,255,255,0.9)"/>
+  </svg>
+  <span id="cover-caption"></span>
+</div>
+<main id="view"></main>
 <div id="status" role="status" aria-live="polite"></div>
-
 <nav id="tabbar" aria-label="Разделы">
   <button type="button" data-tab="phrases" class="active">Фразы</button>
   <button type="button" data-tab="routes">Маршрут</button>
   <button type="button" data-tab="etiquette">Этикет</button>
   <button type="button" data-tab="quiz">Квиз</button>
 </nav>
-
 <p class="app-footer">Контент подготовлен с помощью ИИ и проверен командой проекта</p>
-
 <dialog id="modal" aria-labelledby="modal-title">
   <h2 id="modal-title"></h2>
   <div id="modal-body"></div>
   <button id="modal-close" type="button">Закрыть</button>
 </dialog>
-
 <script type="application/json" id="app-data">{
   "china": {
     "phrases": [
@@ -787,7 +923,7 @@
           {
             "time": "18:00",
             "title": "Традиционная чайная (茶馆)",
-            "tip": "Завершите день в типичной чайной, наблюдая за ритуалом чаепития и местными жителями.",
+            "tip": "Завершите день чаепитием. Как выбрать чайную: ищите на карте 茶馆 или 茶楼 рядом с 地坛公园; смотрите меню с понятной ценой за чайник или за человека (人均), возможность попробовать чай перед заказом и местных гостей за столиками. Обходите места с зазывалами и «церемонией» без прайса. Из старейших пекинских сетей присмотритесь к «Уфу» (五福茶艺馆) — ближайшую к парку точку и часы работы уточните на карте.",
             "etiquette_tip": "Когда вам наливают чай, постучите пальцами по столу в знак благодарности."
           }
         ]
@@ -797,12 +933,7 @@
       {
         "type": "do",
         "title": "Оставляйте чаевые только гидам и в отелях",
-        "explanation": "В обычных ресторанах, такси и кафе чаевые не ожидают; исключение — частные гиды и пятизвёздочные отели."
-      },
-      {
-        "type": "do",
-        "title": "Кладите палочки на подставку или поперёк миски",
-        "explanation": "Вертикально воткнутые в рис палочки напоминают благовония на похоронах — это табу."
+        "explanation": "В обычных ресторанах, такси и кафе чаевые не ожидают: вам могут вернуть деньги, решив, что вы ошиблись. Исключение — частные гиды и пятизвёздочные отели."
       },
       {
         "type": "do",
@@ -815,24 +946,19 @@
         "explanation": "Во многих храмах внутри залов фото статуй Будды запрещено; ищите таблички или спрашивайте."
       },
       {
-        "type": "dont",
-        "title": "Не оставляйте чаевые в обычных ресторанах и такси",
-        "explanation": "Это может вызвать недоумение; персонал может догнать вас, чтобы вернуть деньги, решив, что вы ошиблись."
+        "type": "do",
+        "title": "Спокойно реагируйте на просьбы о совместном фото",
+        "explanation": "Если к вам подойдёт местный житель с просьбой потрогать волосы или руку и сфотографироваться вместе — не удивляйтесь: для многих это символ удачи и редкая встреча с иностранцем. Улыбнитесь или спокойно откажитесь, если вам некомфортно."
       },
       {
         "type": "dont",
         "title": "Не втыкайте палочки вертикально в рис",
-        "explanation": "Это ассоциируется с похоронными благовониями и считается дурным тоном."
+        "explanation": "Вертикальные палочки в рисе напоминают благовония на похоронах — это табу. Кладите палочки на подставку или поперёк миски."
       },
       {
         "type": "dont",
-        "title": "Не трогайте голову человека, даже ребёнка",
-        "explanation": "В Китае это не табу; старшие часто гладят детей по голове в знак расположения."
-      },
-      {
-        "type": "dont",
-        "title": "Не пытайтесь оплатить счёт, если вас пригласили",
-        "explanation": "В Китае платит пригласивший; предложите один раз, но не настаивайте, чтобы не «потерять лицо»."
+        "title": "Не настаивайте на оплате счёта, если вас пригласили",
+        "explanation": "В Китае платит тот, кто пригласил. Можно один раз вежливо предложить оплату, но не спорьте: хозяину важно проявить гостеприимство. Ответить приглашением позже — хороший тон."
       }
     ],
     "cviz": [
@@ -876,7 +1002,7 @@
         "orig": "Xin chào",
         "translit": "xin chao",
         "ru_approx": "син ча́о",
-        "note": "Нейтральное приветствие; к старшим добавляйте anh/chị."
+        "note": "Нейтральное приветствие. К мужчине примерно вашего возраста или чуть старше добавьте anh, к женщине — chị: «Xin chào anh» / «Xin chào chị»."
       },
       {
         "category": "Приветствие",
@@ -908,7 +1034,7 @@
         "orig": "Cho tôi đến địa chỉ này",
         "translit": "cho toi den dia chi nay",
         "ru_approx": "чо то́й ден ди́а чи най",
-        "note": "Покажите водителю адрес на вьетнамском; обращение — anh/chị."
+        "note": "Покажите водителю адрес на вьетнамском. Водителя-мужчину примерно вашего возраста или чуть старше называйте anh, женщину — chị."
       },
       {
         "category": "Транспорт",
@@ -994,12 +1120,12 @@
     "mar": [
       {
         "day": 1,
-        "title": "Старый квартал и озеро Возвращённого меча",
+        "title": "Старый квартал и озеро Хаонкьем",
         "locations": [
           {
             "time": "09:00",
-            "title": "Озеро Возвращённого меча (Hồ Hoàn Kiếm)",
-            "tip": "Начните с прогулки по периметру, чтобы почувствовать ритм города.",
+            "title": "Хаонкьем (озеро Возвращённого меча)",
+            "tip": "Начните с прогулки по периметру (по-вьетнамски — Hồ Hoàn Kiếm), чтобы почувствовать ритм города.",
             "etiquette_tip": "Не шумите у храма, снимайте обувь при входе."
           },
           {
@@ -1016,7 +1142,7 @@
           },
           {
             "time": "18:00",
-            "title": "Храм Батьма (Bạch Mã) и дом 87 Май (87 Mã Mây)",
+            "title": "Храм Батьма (Đền Bạch Mã) и дом 87 Май (87 Mã Mây)",
             "tip": "Храм Белой Лошади — один из старейших, а дом 87 Mã Mây показывает быт купцов.",
             "etiquette_tip": "В жилом доме-музее не трогайте экспонаты и не заходите в частные комнаты."
           }
@@ -1067,7 +1193,7 @@
       {
         "type": "do",
         "title": "Снимайте обувь в частном доме",
-        "explanation": "В частных домах, гомстеях и некоторых небольших лавках обувь снимают у порога. Следуйте примеру хозяев; носки обычно допустимы."
+        "explanation": "В частных домах, гомстеях (небольших гостевых домах у местных жителей) и некоторых небольших лавках обувь снимают у порога. Следуйте примеру хозяев; носки обычно допустимы."
       },
       {
         "type": "do",
@@ -1129,65 +1255,39 @@
     ]
   }
 }</script>
-<script type="application/json" id="app-media">
-{
+<script type="application/json" id="app-media">{
   "covers": {
     "china": "assets/covers/china.jpg",
     "vietnam": "assets/covers/vietnam.jpg"
   },
-    "audio": {
-  "china:0": "assets/audio/china_01.mp3",
-  "china:1": "assets/audio/china_02.mp3",
-  "china:2": "assets/audio/china_03.mp3",
-  "china:3": "assets/audio/china_04.mp3",
-  "china:4": "assets/audio/china_05.mp3",
-  "china:5": "assets/audio/china_06.mp3",
-  "china:6": "assets/audio/china_07.mp3",
-  "china:7": "assets/audio/china_08.mp3",
-  "china:8": "assets/audio/china_09.mp3",
-  "china:9": "assets/audio/china_10.mp3",
-  "china:10": "assets/audio/china_11.mp3",
-  "china:11": "assets/audio/china_12.mp3",
-  "china:12": "assets/audio/china_13.mp3",
-  "china:13": "assets/audio/china_14.mp3",
-  "china:14": "assets/audio/china_15.mp3",
-  "vietnam:0": "assets/audio/vietnam_01.mp3",
-  "vietnam:1": "assets/audio/vietnam_02.mp3",
-  "vietnam:2": "assets/audio/vietnam_03.mp3",
-  "vietnam:3": "assets/audio/vietnam_04.mp3",
-  "vietnam:4": "assets/audio/vietnam_05.mp3",
-  "vietnam:5": "assets/audio/vietnam_06.mp3",
-  "vietnam:6": "assets/audio/vietnam_07.mp3",
-  "vietnam:7": "assets/audio/vietnam_08.mp3",
-  "vietnam:8": "assets/audio/vietnam_09.mp3",
-  "vietnam:9": "assets/audio/vietnam_10.mp3",
-  "vietnam:10": "assets/audio/vietnam_11.mp3",
-  "vietnam:11": "assets/audio/vietnam_12.mp3",
-  "vietnam:12": "assets/audio/vietnam_13.mp3",
-  "vietnam:13": "assets/audio/vietnam_14.mp3",
-  "vietnam:14": "assets/audio/vietnam_15.mp3"
-},
+  "audio": {},
   "routes": {
-    "china": {
-      "1": "assets/routes/china_day1.png",
-      "2": "assets/routes/china_day2.png"
-    },
-    "vietnam": {
-      "1": "assets/routes/vietnam_day1.png",
-      "2": "assets/routes/vietnam_day2.png"
-    }
+    "china:1:0": "assets/routes/china-1-1.jpg",
+    "china:1:1": "assets/routes/china-1-2.jpg",
+    "china:1:2": "assets/routes/china-1-3.jpg",
+    "china:1:3": "assets/routes/china-1-4.jpg",
+    "china:2:0": "assets/routes/china-2-1.jpg",
+    "china:2:1": "assets/routes/china-2-2.jpg",
+    "china:2:2": "assets/routes/china-2-3.jpg",
+    "china:2:3": "assets/routes/china-2-4.jpg",
+    "vietnam:1:0": "assets/routes/vietnam-1-1.jpg",
+    "vietnam:1:1": "assets/routes/vietnam-1-2.jpg",
+    "vietnam:1:2": "assets/routes/vietnam-1-3.jpg",
+    "vietnam:1:3": "assets/routes/vietnam-1-4.jpg",
+    "vietnam:2:0": "assets/routes/vietnam-2-1.jpg",
+    "vietnam:2:1": "assets/routes/vietnam-2-2.jpg",
+    "vietnam:2:2": "assets/routes/vietnam-2-3.jpg",
+    "vietnam:2:3": "assets/routes/vietnam-2-4.jpg"
   }
-}
-</script>
+}</script>
 <script>(function () {
   'use strict';
-
   var DATA = null;
-  var MEDIA = { covers: {}, audio: {} };
-
+  var MEDIA = { covers: {}, audio: {}, routes: {} };
   var NO_AUDIO_MESSAGE = 'Для этой фразы нет офлайн-озвучки. Можно показать текст собеседнику';
   var STORAGE_VERSION = 'orient:v1';
-
+  var PHOTO_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
+  var photoSeq = 0;
   var state = {
     country: 'china',
     tab: 'phrases',
@@ -1197,23 +1297,19 @@
     etiquetteFilter: 'all',
     quiz: null
   };
-
   var currentAudio = null;
   var speechToken = 0;
   var lastFocused = null;
   var routeMemory = {};
-
   function el(tag, className) {
     var node = document.createElement(tag);
     if (className) node.className = className;
     return node;
   }
-
   function setStatus(message) {
     var node = document.getElementById('status');
     if (node) node.textContent = message || '';
   }
-
   function parseJsonText(id) {
     var node = document.getElementById(id);
     if (!node) return null;
@@ -1223,21 +1319,19 @@
       return null;
     }
   }
-
   function loadData() {
     DATA = parseJsonText('app-data');
     if (DATA && (typeof DATA !== 'object' || !DATA.china || !DATA.vietnam)) {
       DATA = null;
     }
-
     var media = parseJsonText('app-media');
     if (media && typeof media === 'object') {
       MEDIA = media;
     }
     if (!MEDIA.covers || typeof MEDIA.covers !== 'object') MEDIA.covers = {};
     if (!MEDIA.audio || typeof MEDIA.audio !== 'object') MEDIA.audio = {};
+    if (!MEDIA.routes || typeof MEDIA.routes !== 'object') MEDIA.routes = {};
   }
-
   function makeEmptyCard(text) {
     var card = el('div', 'card');
     var p = document.createElement('p');
@@ -1245,7 +1339,6 @@
     card.appendChild(p);
     return card;
   }
-
   function makeChip(label, active, onClick) {
     var btn = document.createElement('button');
     btn.type = 'button';
@@ -1256,7 +1349,6 @@
     }
     return btn;
   }
-
   function normalizeForSearch(value) {
     if (value === null || value === undefined) return '';
     var str = String(value).toLowerCase();
@@ -1266,7 +1358,84 @@
     }
     return str;
   }
-
+  /* ---------- Фото: пути, перебор расширений, заглушка ---------- */
+  function photoCandidates(path) {
+    if (typeof path !== 'string' || !path.trim()) return [];
+    var clean = path.trim();
+    var base = clean.replace(/\.[a-z0-9]+$/i, '');
+    var list = [clean];
+    for (var i = 0; i < PHOTO_EXTENSIONS.length; i++) {
+      var candidate = base + '.' + PHOTO_EXTENSIONS[i];
+      if (list.indexOf(candidate) === -1) list.push(candidate);
+    }
+    return list;
+  }
+  function loadPhoto(img, path, onDone) {
+    var candidates = photoCandidates(path);
+    var seq = ++photoSeq;
+    img.__photoSeq = seq;
+    var index = 0;
+    function next() {
+      if (img.__photoSeq !== seq) return;
+      if (index >= candidates.length) {
+        img.onerror = null;
+        img.onload = null;
+        if (typeof onDone === 'function') onDone(false);
+        return;
+      }
+      img.src = candidates[index];
+    }
+    img.onload = function () {
+      if (img.__photoSeq !== seq) return;
+      img.onerror = null;
+      if (typeof onDone === 'function') onDone(true);
+    };
+    img.onerror = function () {
+      if (img.__photoSeq !== seq) return;
+      index++;
+      next();
+    };
+    if (!candidates.length) {
+      if (typeof onDone === 'function') onDone(false);
+      return;
+    }
+    next();
+  }
+  function makePhotoBox(path, alt, extraClass, showHint) {
+    var box = el('div', 'place-photo' + (extraClass ? ' ' + extraClass : ''));
+    var fallback = el('div', 'photo-fallback');
+    fallback.setAttribute('aria-hidden', 'true');
+    fallback.innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="35" cy="13" r="4"/><path d="M5 40h38"/><path d="M9 40l9-13 6 8 5-6 10 11"/></svg>';
+    if (showHint) {
+      var hint = el('span', 'photo-hint');
+      hint.textContent = 'Фото не найдено. Положите файл:';
+      var code = document.createElement('code');
+      code.textContent = photoCandidates(path)[0] || '';
+      fallback.appendChild(hint);
+      fallback.appendChild(code);
+    }
+    box.appendChild(fallback);
+    var img = document.createElement('img');
+    img.alt = alt || '';
+    img.decoding = 'async';
+    img.loading = extraClass === 'is-hero' ? 'eager' : 'lazy';
+    box.appendChild(img);
+    loadPhoto(img, path, function (ok) {
+      box.classList.add(ok ? 'is-loaded' : 'is-failed');
+      if (!ok && img.parentNode) img.parentNode.removeChild(img);
+    });
+    return box;
+  }
+  function getPlacePhoto(country, dayKey, idx, loc) {
+    if (loc && typeof loc.photo === 'string' && loc.photo.trim()) {
+      return loc.photo.trim();
+    }
+    var map = (MEDIA && MEDIA.routes) || {};
+    var mapped = map[country + ':' + dayKey + ':' + idx];
+    if (typeof mapped === 'string' && mapped.trim()) return mapped.trim();
+    return 'assets/routes/' + country + '-' + dayKey + '-' + (idx + 1) + '.jpg';
+  }
+  /* ---------- Шапка, обложка, навигация ---------- */
   function updateTabbar() {
     var tabbar = document.getElementById('tabbar');
     if (!tabbar) return;
@@ -1281,58 +1450,57 @@
       }
     });
   }
-
+  function daysWord(n) {
+    var a = n % 10;
+    var b = n % 100;
+    if (a === 1 && b !== 11) return 'день';
+    if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return 'дня';
+    return 'дней';
+  }
   function updateCover() {
+    var cover = document.getElementById('cover');
     var img = document.getElementById('cover-img');
-    if (!img) return;
-
+    var caption = document.getElementById('cover-caption');
+    var city = state.country === 'china' ? 'Пекин' : 'Ханой';
+    var days = ((DATA && DATA[state.country] && DATA[state.country].mar) || []).length || 2;
+    if (caption) {
+      caption.textContent = city + ' · маршрут на ' + days + ' ' + daysWord(days);
+    }
+    if (!cover || !img) return;
+    cover.classList.remove('has-photo');
+    img.hidden = true;
+    img.removeAttribute('src');
     var path = (MEDIA && MEDIA.covers) ? MEDIA.covers[state.country] : '';
     if (typeof path === 'string' && path.trim()) {
-      var expected = path;
-      img.hidden = false;
-      img.onerror = function () {
-        if (img.getAttribute('src') !== expected) return;
-        img.hidden = true;
-        img.removeAttribute('src');
-      };
-      img.src = path;
-    } else {
-      img.hidden = true;
-      img.removeAttribute('src');
-      img.onerror = null;
+      loadPhoto(img, path, function (ok) {
+        if (ok) {
+          img.hidden = false;
+          cover.classList.add('has-photo');
+        } else {
+          img.hidden = true;
+          img.removeAttribute('src');
+        }
+      });
     }
   }
-
   function setCountry(country) {
     if (country !== 'china' && country !== 'vietnam') return;
-
     state.country = country;
     document.body.dataset.country = country;
-
     state.phraseQuery = '';
     state.phraseCategory = 'all';
     state.routeDay = 0;
     state.etiquetteFilter = 'all';
     state.quiz = null;
-
     stopAudio();
     setStatus('');
     updateCover();
     renderView();
   }
-
-    function renderView() {
+  function renderView() {
     var view = document.getElementById('view');
     if (!view) return;
-
-    // Удаляем всё содержимое #view, КРОМЕ обложки (#cover).
-    // Обложка остаётся первым элементом и уезжает вверх вместе со списком.
-    Array.prototype.slice.call(view.children).forEach(function (child) {
-      if (child.id !== 'cover') {
-        view.removeChild(child);
-      }
-    });
-
+    view.textContent = '';
     if (!DATA) {
       var errCard = el('div', 'card');
       var errText = document.createElement('p');
@@ -1342,7 +1510,6 @@
       updateTabbar();
       return;
     }
-
     if (state.tab === 'phrases') {
       renderPhrases(view);
     } else if (state.tab === 'routes') {
@@ -1352,25 +1519,19 @@
     } else if (state.tab === 'quiz') {
       renderQuiz(view);
     }
-
     updateTabbar();
   }
-
   /* ---------- Фразы ---------- */
-
   function renderPhrases(container) {
     var phrases = (DATA[state.country] && DATA[state.country].phrases) || [];
     var categories = [];
-
     phrases.forEach(function (phrase) {
       if (phrase && phrase.category && categories.indexOf(phrase.category) === -1) {
         categories.push(phrase.category);
       }
     });
-
     var list = document.createElement('div');
     list.id = 'phrase-list';
-
     var search = document.createElement('input');
     search.type = 'search';
     search.id = 'phrase-search';
@@ -1382,9 +1543,7 @@
       renderPhraseList(list, phrases);
     });
     container.appendChild(search);
-
     var chips = el('div', 'chips');
-
     var allChip = makeChip('Все', state.phraseCategory === 'all', function () {
       state.phraseCategory = 'all';
       updatePhraseChips(chips);
@@ -1392,7 +1551,6 @@
     });
     allChip.dataset.cat = 'all';
     chips.appendChild(allChip);
-
     categories.forEach(function (cat) {
       var chip = makeChip(cat, state.phraseCategory === cat, function () {
         state.phraseCategory = cat;
@@ -1402,36 +1560,29 @@
       chip.dataset.cat = cat;
       chips.appendChild(chip);
     });
-
     container.appendChild(chips);
     container.appendChild(list);
     renderPhraseList(list, phrases);
   }
-
   function updatePhraseChips(chipsEl) {
     if (!chipsEl) return;
     Array.prototype.forEach.call(chipsEl.children, function (chip) {
       chip.classList.toggle('active', chip.dataset.cat === state.phraseCategory);
     });
   }
-
   function renderPhraseList(listEl, phrases) {
     if (!listEl) return;
     listEl.textContent = '';
-
     var q = normalizeForSearch(state.phraseQuery.trim());
     var results = [];
-
     phrases.forEach(function (phrase, index) {
       if (!phrase) return;
       if (state.phraseCategory !== 'all' && phrase.category !== state.phraseCategory) return;
-
       if (q) {
         var fields = [
           phrase.ru,
           phrase.orig,
-          phrase.translit,
-          phrase.ru_approx
+          phrase.translit
         ];
         var matched = false;
         for (var i = 0; i < fields.length; i++) {
@@ -1442,16 +1593,13 @@
         }
         if (!matched) return;
       }
-
       results.push({ phrase: phrase, index: index });
     });
-
     if (!results.length) {
       var card = el('div', 'card');
       var p = document.createElement('p');
       p.textContent = 'Ничего не найдено';
       card.appendChild(p);
-
       var actions = el('div', 'actions');
       var reset = document.createElement('button');
       reset.type = 'button';
@@ -1464,26 +1612,21 @@
       });
       actions.appendChild(reset);
       card.appendChild(actions);
-
       listEl.appendChild(card);
       return;
     }
-
     results.forEach(function (item) {
       listEl.appendChild(createPhraseCard(item.phrase, item.index));
     });
   }
-
   function createPhraseCard(phrase, originalIndex) {
     var card = el('article', 'card');
     var lang = state.country === 'china' ? 'zh-CN' : 'vi-VN';
-
     if (phrase.ru) {
       var ru = document.createElement('p');
       ru.textContent = phrase.ru;
       card.appendChild(ru);
     }
-
     if (phrase.orig) {
       var orig = document.createElement('p');
       orig.className = 'orig';
@@ -1491,27 +1634,17 @@
       orig.textContent = phrase.orig;
       card.appendChild(orig);
     }
-
     if (state.country === 'china' && phrase.translit) {
       var translit = el('p', 'muted');
       translit.textContent = 'Пиньинь: ' + phrase.translit;
       card.appendChild(translit);
     }
-
-    if (phrase.ru_approx) {
-      var approx = el('p', 'muted');
-      approx.textContent = 'Приблизительное чтение: ' + phrase.ru_approx;
-      card.appendChild(approx);
-    }
-
     if (phrase.note) {
       var note = el('p', 'muted');
       note.textContent = phrase.note;
       card.appendChild(note);
     }
-
     var actions = el('div', 'actions');
-
     var showBtn = document.createElement('button');
     showBtn.type = 'button';
     showBtn.className = 'primary';
@@ -1519,33 +1652,26 @@
     showBtn.addEventListener('click', function () {
       openPhraseModal(phrase);
     });
-
     var speakBtn = document.createElement('button');
     speakBtn.type = 'button';
     speakBtn.textContent = 'Озвучить';
     speakBtn.addEventListener('click', function () {
       playPhrase(phrase, originalIndex);
     });
-
     actions.appendChild(showBtn);
     actions.appendChild(speakBtn);
     card.appendChild(actions);
-
     return card;
   }
-
   /* ---------- Аудио и озвучка ---------- */
-
   function getAudioPath(country, index) {
     if (!MEDIA || !MEDIA.audio) return '';
     var path = MEDIA.audio[country + ':' + index];
     if (typeof path === 'string' && path.trim()) return path;
     return '';
   }
-
   function stopAudio() {
     speechToken++;
-
     if (currentAudio) {
       try {
         currentAudio.pause();
@@ -1553,21 +1679,17 @@
       } catch (e) {}
       currentAudio = null;
     }
-
     if ('speechSynthesis' in window) {
       try {
         window.speechSynthesis.cancel();
       } catch (e) {}
     }
   }
-
   function playPhrase(phrase, originalIndex) {
     stopAudio();
     setStatus('');
-
     var token = speechToken;
     var path = getAudioPath(state.country, originalIndex);
-
     if (path) {
       var audio = null;
       try {
@@ -1575,11 +1697,9 @@
       } catch (e) {
         audio = null;
       }
-
       if (audio) {
         currentAudio = audio;
         var fellBack = false;
-
         var fallback = function () {
           if (fellBack) return;
           fellBack = true;
@@ -1587,12 +1707,10 @@
           if (token !== speechToken) return;
           speakPhrase(phrase, token);
         };
-
         audio.addEventListener('error', fallback);
         audio.addEventListener('ended', function () {
           if (currentAudio === audio) currentAudio = null;
         });
-
         var playResult;
         try {
           playResult = audio.play();
@@ -1600,24 +1718,19 @@
           fallback();
           return;
         }
-
         if (playResult && typeof playResult.catch === 'function') {
           playResult.catch(fallback);
         }
         return;
       }
     }
-
     speakPhrase(phrase, token);
   }
-
   function normalizeLang(lang) {
     return String(lang || '').toLowerCase().replace(/_/g, '-');
   }
-
   function pickLocalVoice(voices, country) {
     if (!voices || !voices.length) return null;
-
     var local = [];
     for (var i = 0; i < voices.length; i++) {
       if (voices[i] && voices[i].localService) {
@@ -1625,7 +1738,6 @@
       }
     }
     if (!local.length) return null;
-
     if (country === 'china') {
       for (var j = 0; j < local.length; j++) {
         var v = local[j];
@@ -1641,7 +1753,6 @@
       }
       return null;
     }
-
     if (country === 'vietnam') {
       for (var k = 0; k < local.length; k++) {
         var vv = local[k];
@@ -1652,10 +1763,8 @@
       }
       return null;
     }
-
     return null;
   }
-
   function getVoicesAsync(callback) {
     var synth = window.speechSynthesis;
     var voices = [];
@@ -1664,12 +1773,10 @@
     } catch (e) {
       voices = [];
     }
-
     if (voices.length) {
       callback(voices);
       return;
     }
-
     var done = false;
     var finish = function () {
       if (done) return;
@@ -1683,28 +1790,23 @@
       } catch (e) {}
       callback(list);
     };
-
     try {
       synth.addEventListener('voiceschanged', finish);
     } catch (e) {}
     setTimeout(finish, 1200);
   }
-
   function speakPhrase(phrase, token) {
     if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
       if (token === speechToken) setStatus(NO_AUDIO_MESSAGE);
       return;
     }
-
     getVoicesAsync(function (voices) {
       if (token !== speechToken) return;
-
       var voice = pickLocalVoice(voices, state.country);
       if (!voice) {
         setStatus(NO_AUDIO_MESSAGE);
         return;
       }
-
       try {
         var utter = new window.SpeechSynthesisUtterance(phrase.orig || '');
         utter.voice = voice;
@@ -1718,13 +1820,10 @@
       }
     });
   }
-
   /* ---------- Маршрут ---------- */
-
   function routeKey(country, dayKey, index) {
     return STORAGE_VERSION + ':' + country + ':' + dayKey + ':' + index;
   }
-
   function readVisited(key) {
     if (Object.prototype.hasOwnProperty.call(routeMemory, key)) {
       return !!routeMemory[key];
@@ -1736,7 +1835,6 @@
       return false;
     }
   }
-
   function writeVisited(key, value) {
     var bool = !!value;
     routeMemory[key] = bool;
@@ -1744,26 +1842,21 @@
       window.localStorage.setItem(key, bool ? '1' : '0');
     } catch (e) {}
   }
-
   function renderRoutes(container) {
     var countryData = DATA[state.country] || {};
     var routes = countryData.mar || [];
-
     if (!routes.length) {
       container.appendChild(makeEmptyCard('Маршрут пока не добавлен'));
       return;
     }
-
     if (state.routeDay < 0 || state.routeDay >= routes.length) {
       state.routeDay = 0;
     }
-
     var route = routes[state.routeDay] || {};
     var locations = route.locations || [];
     var dayKey = (route.day !== undefined && route.day !== null)
       ? String(route.day)
       : String(state.routeDay + 1);
-
     var chips = el('div', 'chips');
     routes.forEach(function (r, i) {
       var label = 'День ' + ((r && r.day !== undefined && r.day !== null) ? r.day : (i + 1));
@@ -1774,25 +1867,20 @@
       chips.appendChild(chip);
     });
     container.appendChild(chips);
-
     var headerCard = el('section', 'card');
     var title = document.createElement('h2');
     title.textContent = route.title || ('День ' + dayKey);
     headerCard.appendChild(title);
-
     var note = el('p', 'muted');
-    note.textContent = 'Время ориентировочное.';
+    note.textContent = 'Время ориентировочное. Нажмите на место, чтобы открыть фото и подробности.';
     headerCard.appendChild(note);
-
     var progress = document.createElement('progress');
     progress.max = locations.length || 1;
     progress.value = 0;
     headerCard.appendChild(progress);
-
     var counter = el('p', 'muted');
     headerCard.appendChild(counter);
     container.appendChild(headerCard);
-
     function updateProgress() {
       var visited = 0;
       locations.forEach(function (loc, idx) {
@@ -1802,7 +1890,6 @@
       progress.value = visited;
       counter.textContent = 'Посещено ' + visited + ' из ' + locations.length;
     }
-
     if (!locations.length) {
       var empty = el('p', 'muted');
       empty.textContent = 'Точки маршрута не добавлены.';
@@ -1810,37 +1897,37 @@
       updateProgress();
       return;
     }
-
     locations.forEach(function (loc, idx) {
-      var card = el('article', 'card');
-
+      var key = routeKey(state.country, dayKey, idx);
+      var photoPath = getPlacePhoto(state.country, dayKey, idx, loc);
+      var card = el('article', 'card place-card');
+      var head = el('div', 'place-head');
+      head.appendChild(makePhotoBox(photoPath, loc.title || '', 'is-thumb', false));
+      var headText = el('div', 'place-headtext');
       if (loc.time) {
         var badge = el('span', 'badge');
         badge.textContent = '≈ ' + loc.time;
-        card.appendChild(badge);
+        headText.appendChild(badge);
       }
-
       if (loc.title) {
         var h3 = document.createElement('h3');
         h3.textContent = loc.title;
-        card.appendChild(h3);
+        headText.appendChild(h3);
       }
-
+      head.appendChild(headText);
+      card.appendChild(head);
       if (loc.tip) {
         var tip = el('p', 'muted');
         tip.textContent = loc.tip;
         card.appendChild(tip);
       }
-
       if (loc.etiquette_tip) {
         var etiquetteTip = el('p', 'muted');
         etiquetteTip.textContent = 'Этикет: ' + loc.etiquette_tip;
         card.appendChild(etiquetteTip);
       }
-
-      var key = routeKey(state.country, dayKey, idx);
+      var foot = el('div', 'place-foot');
       var checked = readVisited(key);
-
       var label = el('label', 'chip' + (checked ? ' active' : ''));
       var checkbox = document.createElement('input');
       checkbox.type = 'checkbox';
@@ -1851,29 +1938,99 @@
         updateProgress();
       });
       label.appendChild(checkbox);
-
       var labelText = document.createElement('span');
       labelText.textContent = 'Посещено';
       label.appendChild(labelText);
-
-      card.appendChild(label);
+      label.addEventListener('click', function (event) {
+        event.stopPropagation();
+      });
+      foot.appendChild(label);
+      var openBtn = document.createElement('button');
+      openBtn.type = 'button';
+      openBtn.className = 'place-open';
+      openBtn.setAttribute('aria-haspopup', 'dialog');
+      openBtn.innerHTML = '<span>Фото и детали</span><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>';
+      openBtn.addEventListener('click', function (event) {
+        event.stopPropagation();
+        openPlace();
+      });
+      foot.appendChild(openBtn);
+      card.appendChild(foot);
+      function openPlace() {
+        openPlaceModal(loc, idx, dayKey, photoPath, {
+          setChecked: function (value) {
+            checkbox.checked = value;
+            label.classList.toggle('active', value);
+            updateProgress();
+          }
+        });
+      }
+      card.addEventListener('click', function (event) {
+        var target = event.target;
+        if (target && target.closest && target.closest('button, label, input, a')) return;
+        openPlace();
+      });
       container.appendChild(card);
     });
-
     updateProgress();
   }
-
+  function openPlaceModal(loc, idx, dayKey, photoPath, sync) {
+    openModal('place', loc.title || 'Достопримечательность', function (body) {
+      body.appendChild(makePhotoBox(photoPath, loc.title || '', 'is-hero', true));
+      var meta = el('div', 'place-meta');
+      if (loc.time) {
+        var timeBadge = el('span', 'badge');
+        timeBadge.textContent = '≈ ' + loc.time;
+        meta.appendChild(timeBadge);
+      }
+      var dayBadge = el('span', 'badge badge-soft');
+      dayBadge.textContent = 'День ' + dayKey + ' · точка ' + (idx + 1);
+      meta.appendChild(dayBadge);
+      body.appendChild(meta);
+      if (loc.tip) {
+        var tip = document.createElement('p');
+        tip.className = 'place-tip';
+        tip.textContent = loc.tip;
+        body.appendChild(tip);
+      }
+      if (loc.etiquette_tip) {
+        var et = el('div', 'place-etiquette');
+        var etTitle = document.createElement('h4');
+        etTitle.textContent = 'Этикет на месте';
+        var etText = document.createElement('p');
+        etText.textContent = loc.etiquette_tip;
+        et.appendChild(etTitle);
+        et.appendChild(etText);
+        body.appendChild(et);
+      }
+      var key = routeKey(state.country, dayKey, idx);
+      var checked = readVisited(key);
+      var label = el('label', 'chip place-visited' + (checked ? ' active' : ''));
+      var checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = checked;
+      checkbox.addEventListener('change', function () {
+        writeVisited(key, checkbox.checked);
+        label.classList.toggle('active', checkbox.checked);
+        if (sync && typeof sync.setChecked === 'function') {
+          sync.setChecked(checkbox.checked);
+        }
+      });
+      label.appendChild(checkbox);
+      var labelText = document.createElement('span');
+      labelText.textContent = 'Посещено';
+      label.appendChild(labelText);
+      body.appendChild(label);
+    });
+  }
   /* ---------- Этикет ---------- */
-
   function renderEtiquette(container) {
     var items = (DATA[state.country] && DATA[state.country].etic) || [];
-
     var filters = [
       { key: 'all', label: 'Все' },
       { key: 'do', label: 'Можно' },
       { key: 'dont', label: 'Не стоит' }
     ];
-
     var chips = el('div', 'chips');
     filters.forEach(function (f) {
       var chip = makeChip(f.label, state.etiquetteFilter === f.key, function () {
@@ -1884,42 +2041,33 @@
       chips.appendChild(chip);
     });
     container.appendChild(chips);
-
     var filtered = items.filter(function (item) {
       if (!item) return false;
       return state.etiquetteFilter === 'all' || item.type === state.etiquetteFilter;
     });
-
     if (!filtered.length) {
       container.appendChild(makeEmptyCard('Ничего не найдено'));
       return;
     }
-
     filtered.forEach(function (item) {
       var card = el('article', 'card');
-
       if (item.title) {
         var title = document.createElement('h3');
         title.textContent = item.title;
         card.appendChild(title);
       }
-
       var badge = el('span', 'badge');
       badge.textContent = item.type === 'do' ? 'Можно' : 'Не стоит';
       card.appendChild(badge);
-
       if (item.explanation) {
         var explanation = document.createElement('p');
         explanation.textContent = item.explanation;
         card.appendChild(explanation);
       }
-
       container.appendChild(card);
     });
   }
-
   /* ---------- Квиз ---------- */
-
   function createQuizState() {
     return {
       index: 0,
@@ -1929,31 +2077,24 @@
       finished: false
     };
   }
-
   function renderQuiz(container) {
     var questions = (DATA[state.country] && DATA[state.country].cviz) || [];
-
     if (!questions.length) {
       container.appendChild(makeEmptyCard('Вопросы для квиза пока не добавлены'));
       return;
     }
-
     if (!state.quiz) {
       state.quiz = createQuizState();
     }
     var quiz = state.quiz;
-
     if (quiz.finished) {
       var resultCard = el('section', 'card');
-
       var resultTitle = document.createElement('h2');
       resultTitle.textContent = 'Результат';
       resultCard.appendChild(resultTitle);
-
       var resultText = document.createElement('p');
       resultText.textContent = quiz.score + ' из ' + questions.length;
       resultCard.appendChild(resultText);
-
       var resultActions = el('div', 'actions');
       var againBtn = document.createElement('button');
       againBtn.type = 'button';
@@ -1965,34 +2106,27 @@
       });
       resultActions.appendChild(againBtn);
       resultCard.appendChild(resultActions);
-
       container.appendChild(resultCard);
       return;
     }
-
     var q = questions[quiz.index] || {};
     var card = el('section', 'card');
-
     var progress = document.createElement('progress');
     progress.max = questions.length;
     progress.value = quiz.index;
     card.appendChild(progress);
-
     var counter = el('p', 'muted');
     counter.textContent = 'Вопрос ' + (quiz.index + 1) + ' из ' + questions.length;
     card.appendChild(counter);
-
     var questionTitle = document.createElement('h2');
     questionTitle.textContent = q.question || '';
     card.appendChild(questionTitle);
-
     var options = q.options || [];
     options.forEach(function (option, index) {
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'quiz-option';
       btn.textContent = option;
-
       if (quiz.answered) {
         btn.disabled = true;
         if (index === quiz.selected) {
@@ -2009,21 +2143,17 @@
           renderView();
         });
       }
-
       card.appendChild(btn);
     });
-
     if (quiz.answered) {
       var verdict = el('p', 'badge');
       verdict.textContent = quiz.selected === q.correct_index ? 'Верно' : 'Неверно';
       card.appendChild(verdict);
-
       if (q.explanation) {
         var explanation = el('p', 'muted');
         explanation.textContent = q.explanation;
         card.appendChild(explanation);
       }
-
       var actions = el('div', 'actions');
       var nextBtn = document.createElement('button');
       nextBtn.type = 'button';
@@ -2042,38 +2172,30 @@
       actions.appendChild(nextBtn);
       card.appendChild(actions);
     }
-
     container.appendChild(card);
   }
-
   /* ---------- Модальное окно ---------- */
-
   function openModal(kind, titleText, buildBody) {
     var modal = document.getElementById('modal');
     var titleEl = document.getElementById('modal-title');
     var body = document.getElementById('modal-body');
     if (!modal || !titleEl || !body) return;
-
     lastFocused = document.activeElement;
     modal.dataset.kind = kind;
     titleEl.textContent = titleText || '';
     body.textContent = '';
-
     if (typeof buildBody === 'function') {
       buildBody(body);
     }
-
     if (typeof modal.showModal === 'function') {
       if (!modal.open) modal.showModal();
     } else {
       modal.setAttribute('open', '');
     }
   }
-
   function closeModal() {
     var modal = document.getElementById('modal');
     if (!modal) return;
-
     if (typeof modal.close === 'function' && modal.open) {
       modal.close();
     } else {
@@ -2081,7 +2203,6 @@
       restoreFocus();
     }
   }
-
   function restoreFocus() {
     var target = lastFocused;
     lastFocused = null;
@@ -2091,17 +2212,14 @@
       } catch (e) {}
     }
   }
-
   function openPhraseModal(phrase) {
     var lang = state.country === 'china' ? 'zh-CN' : 'vi-VN';
-
     openModal('phrase', 'Покажите собеседнику', function (body) {
       var orig = document.createElement('p');
       orig.className = 'orig';
       orig.lang = lang;
       orig.textContent = phrase.orig || '';
       body.appendChild(orig);
-
       if (phrase.ru) {
         var ru = document.createElement('p');
         ru.textContent = phrase.ru;
@@ -2109,7 +2227,6 @@
       }
     });
   }
-
   function openAbout() {
     openModal('about', 'О проекте', function (body) {
       var paragraphs = [
@@ -2118,7 +2235,6 @@
         'Приложение не отправляет поисковые запросы и отметки: прогресс хранится только в вашем браузере.',
         'Актуальные условия посещения мест уточняйте на официальных ресурсах.'
       ];
-
       paragraphs.forEach(function (text) {
         var p = document.createElement('p');
         p.textContent = text;
@@ -2126,12 +2242,9 @@
       });
     });
   }
-
   /* ---------- Инициализация ---------- */
-
   function init() {
     loadData();
-
     var select = document.getElementById('country');
     if (select) {
       select.value = state.country;
@@ -2139,12 +2252,10 @@
         setCountry(select.value);
       });
     }
-
     var aboutBtn = document.getElementById('about');
     if (aboutBtn) {
       aboutBtn.addEventListener('click', openAbout);
     }
-
     var tabbar = document.getElementById('tabbar');
     if (tabbar) {
       tabbar.addEventListener('click', function (event) {
@@ -2158,7 +2269,6 @@
           target = target.parentNode;
         }
         if (!btn) return;
-
         state.tab = btn.dataset.tab;
         if (state.tab === 'quiz' && !state.quiz) {
           state.quiz = createQuizState();
@@ -2166,22 +2276,18 @@
         renderView();
       });
     }
-
     var closeBtn = document.getElementById('modal-close');
     if (closeBtn) {
       closeBtn.addEventListener('click', closeModal);
     }
-
     var modal = document.getElementById('modal');
     if (modal) {
       modal.addEventListener('close', restoreFocus);
     }
-
     document.body.dataset.country = state.country;
     updateCover();
     renderView();
   }
-
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {
