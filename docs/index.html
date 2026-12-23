@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#b5502a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Компас">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<title>Восточный компас</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{background:#efe8dc;-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0;overscroll-behavior:none}
+body{--bg:#fbf6ef;--surface:#fffdf9;--text:#2a211c;--muted:#73655c;--border:#e6dbcd;--accent:#b5502a;--accent-soft:#f7e3d7;--cover-1:#eaa877;--cover-2:#b5502a;--ok:#1f5c3a;--ok-soft:#dcece1;--warn:#a8720c;--warn-soft:#f7ecd4;
+font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;font-size:16px;line-height:1.4;color:var(--text);background:var(--bg);display:flex;flex-direction:column;width:100%;max-width:440px;margin:0 auto;height:100vh;height:100dvh;overflow:hidden;overflow-x:hidden}
+body[data-country="china"]{--accent:#b5502a;--accent-soft:#f7e3d7;--cover-1:#eaa877;--cover-2:#b5502a}
+body[data-country="vietnam"]{--accent:#1f5c3a;--accent-soft:#dcece1;--cover-1:#63a87d;--cover-2:#1f5c3a}
+button,select,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.app-header{flex:none;position:relative;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border)}
+.app-title{margin:0;font-size:1.05rem;line-height:1.2;font-weight:800;letter-spacing:-.01em;flex:1 1 auto}
+.header-actions{display:flex;align-items:center;gap:8px;flex:0 1 auto;min-width:0}
+#country{min-height:40px;max-width:100%;padding:6px 10px;font-size:1rem;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:10px}
+#about{min-height:40px;padding:6px 12px;font-size:.9rem;font-weight:700;color:var(--accent);background:var(--accent-soft);border:1px solid transparent;border-radius:10px;white-space:nowrap}
+#about:active{filter:brightness(.96)}
+#offline-chip{flex:none;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--muted);transition:background .2s,color .2s,border-color .2s}
+#offline-chip:hover{border-color:var(--accent);color:var(--accent)}
+#offline-chip.is-ready{background:var(--ok-soft);border-color:#bcd9c6;color:var(--ok)}
+#offline-chip.is-partial{background:var(--warn-soft);border-color:#e6d3a8;color:var(--warn)}
+#offline-chip.is-busy{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);animation:chip-pulse 1.3s ease-in-out infinite}
+@keyframes chip-pulse{50%{opacity:.55}}
+#cover{flex:none;position:relative;z-index:20;height:78px;margin:10px 16px 0;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,var(--cover-1),var(--cover-2));box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+#cover-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .4s ease}
+#cover.has-photo #cover-img{opacity:1}
+#cover-img[hidden]{display:none}
+#cover-mark{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:56px;height:56px;opacity:.5;pointer-events:none}
+#cover.has-photo #cover-mark{opacity:.35}
+#cover-caption{position:absolute;left:12px;bottom:10px;padding:4px 10px;font-size:.72rem;font-weight:700;letter-spacing:.02em;color:#fff;background:rgba(30,20,12,.38);border-radius:999px;max-width:calc(100% - 90px);overflow-wrap:anywhere}
+#view{flex:1 1 auto;min-height:0;position:relative;z-index:0;isolation:isolate;contain:paint;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:12px 16px 20px}
+#status{flex:none;position:relative;z-index:30;min-height:28px;display:flex;align-items:center;padding:4px 16px;font-size:.8rem;line-height:1.3;color:var(--muted);background:var(--bg);border-top:1px dashed var(--border);overflow-wrap:anywhere}
+#status:not(:empty){color:var(--text);background:var(--accent-soft)}
+#tabbar{flex:none;position:relative;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 8px;background:var(--surface);border-top:1px solid var(--border)}
+#tabbar button{min-height:52px;padding:6px 4px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.82rem;font-weight:700;line-height:1.2;color:var(--muted);background:transparent;border:0;border-radius:12px;overflow-wrap:anywhere}
+#tabbar button.active{color:var(--accent);background:var(--accent-soft)}
+#tabbar button:active{filter:brightness(.97)}
+.app-footer{flex:none;position:relative;z-index:30;margin:0;padding:6px 16px calc(8px + env(safe-area-inset-bottom));font-size:.7rem;line-height:1.3;text-align:center;color:var(--muted);background:var(--surface)}
+#view,#modal-body{scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+#view::-webkit-scrollbar,#modal-body::-webkit-scrollbar{width:8px}
+#view::-webkit-scrollbar-track,#modal-body::-webkit-scrollbar-track{background:transparent}
+#view::-webkit-scrollbar-thumb,#modal-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:999px}
+#view::-webkit-scrollbar-thumb:hover,#modal-body::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+.card{height:auto;margin:0 0 12px;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 1px 2px rgba(60,40,20,.04);overflow-wrap:anywhere;word-break:break-word}
+.card:last-child{margin-bottom:0}
+.card h2,.card h3{margin:0 0 6px;font-size:1rem;line-height:1.35;font-weight:700;overflow-wrap:anywhere}
+.card p{margin:0 0 8px;line-height:1.5;overflow-wrap:anywhere}
+.card p:last-child{margin-bottom:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;font-size:.9rem;font-weight:600;line-height:1.2;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:999px;overflow-wrap:anywhere}
+.chip.active,.chip[aria-pressed="true"]{color:#fff;background:var(--accent);border-color:var(--accent)}
+.chip input[type="checkbox"]{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.chip.active input[type="checkbox"]{accent-color:#fff}
+.orig{margin:0 0 6px;font-size:1.15rem;line-height:1.45;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.muted{margin:0 0 6px;font-size:.88rem;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.actions button,.actions a{flex:1 1 140px;min-height:48px;padding:10px 14px;display:inline-flex;align-items:center;justify-content:center;text-align:center;font-size:.95rem;font-weight:700;line-height:1.25;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:12px;text-decoration:none;overflow-wrap:anywhere}
+.actions .primary,.actions button.primary{color:#fff;background:var(--accent);border-color:var(--accent)}
+.badge{display:inline-block;padding:2px 8px;font-size:.72rem;font-weight:700;line-height:1.5;letter-spacing:.02em;color:var(--accent);background:var(--accent-soft);border-radius:999px;white-space:nowrap}
+.badge-soft{color:var(--muted);background:var(--bg);border:1px solid var(--border)}
+.quiz-option{display:block;width:100%;min-height:48px;margin:0 0 8px;padding:12px 14px;text-align:left;font-size:.95rem;line-height:1.4;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow-wrap:anywhere}
+.quiz-option:last-child{margin-bottom:0}
+.quiz-option.active,.quiz-option[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+input[type="search"]{display:block;width:100%;min-height:48px;margin:0 0 12px;padding:10px 14px;font-size:16px;line-height:1.3;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:12px;appearance:none;-webkit-appearance:none}
+input[type="search"]::placeholder{color:var(--muted)}
+progress{display:block;width:100%;height:10px;margin:0 0 12px;border:0;border-radius:999px;background:var(--accent-soft);color:var(--accent);appearance:none;-webkit-appearance:none;overflow:hidden}
+progress::-webkit-progress-bar{background:var(--accent-soft);border-radius:999px}
+progress::-webkit-progress-value{background:var(--accent);border-radius:999px}
+progress::-moz-progress-bar{background:var(--accent);border-radius:999px}
+.place-card{cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s}
+.place-card:hover{border-color:var(--accent);transform:translateY(-1px);box-shadow:0 6px 18px rgba(60,40,20,.10)}
+.place-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:8px}
+.place-headtext{flex:1 1 auto;min-width:0}
+.place-headtext h3{margin:4px 0 0}
+.place-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.place-open{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 12px;font-size:.85rem;font-weight:700;color:var(--accent);background:transparent;border:1px solid var(--border);border-radius:999px;transition:background .2s,border-color .2s}
+.place-open:hover{background:var(--accent-soft);border-color:var(--accent)}
+.place-open svg{flex:none}
+.place-photo{position:relative;flex:none;overflow:hidden;border-radius:12px;background:linear-gradient(135deg,var(--cover-1),var(--cover-2))}
+.place-photo.is-thumb{width:64px;height:64px}
+.place-photo.is-hero{height:clamp(180px,32vh,280px);border-radius:14px;margin:0 0 12px}
+.place-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .35s}
+.place-photo.is-loaded img{opacity:1}
+.photo-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:rgba(255,255,255,.92);text-align:center;padding:8px}
+.place-photo.is-loaded .photo-fallback{visibility:hidden}
+.is-thumb .photo-fallback svg{width:24px;height:24px}
+.is-hero .photo-fallback svg{width:40px;height:40px}
+.photo-hint{font-size:.74rem;font-weight:600;line-height:1.3}
+.photo-fallback code{font-size:.72rem;line-height:1.3;padding:3px 8px;background:rgba(20,12,8,.28);border-radius:8px;max-width:94%;overflow-wrap:anywhere}
+.place-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-100%);animation:photo-shimmer 1.4s ease-in-out infinite;pointer-events:none}
+.place-photo.is-loaded::after,.place-photo.is-failed::after{display:none}
+@keyframes photo-shimmer{to{transform:translateX(100%)}}
+.place-meta{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.place-tip{margin:0 0 10px;font-size:.95rem;line-height:1.5}
+.place-etiquette{margin:0 0 12px;padding:10px 12px;background:var(--accent-soft);border-radius:12px}
+.place-etiquette h4{margin:0 0 4px;font-size:.74rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.place-etiquette p{margin:0;font-size:.9rem;line-height:1.45}
+.place-visited{margin-top:2px}
+#modal{position:fixed;inset:0;z-index:100;margin:auto;width:min(92vw,420px);max-width:min(92vw,420px);max-height:85vh;max-height:85dvh;padding:0;color:var(--text);background:var(--surface);border:0;border-radius:18px;box-shadow:0 20px 60px rgba(30,20,12,.28);overflow:hidden}
+#modal[open]{display:flex;flex-direction:column}
+#modal::backdrop{background:rgba(35,25,18,.5)}
+#modal-title{flex:none;margin:0;padding:14px 18px 0;font-size:1.05rem;line-height:1.3;font-weight:800;overflow-wrap:anywhere}
+#modal-body{flex:1 1 auto;min-height:0;padding:12px 18px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;overflow-wrap:anywhere;word-break:break-word}
+#modal-body>:last-child{margin-bottom:0}
+#modal-close{flex:none;min-height:48px;margin:10px 18px calc(14px + env(safe-area-inset-bottom));padding:10px 16px;font-size:.98rem;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:12px}
+#modal-close:active{filter:brightness(.95)}
+#modal[data-kind="place"]{width:min(94vw,420px);max-width:min(94vw,420px);max-height:90vh;max-height:90dvh}
+#modal[data-kind="phrase"]{width:min(100%,440px);max-width:none;height:100vh;height:100dvh;max-height:none;margin:0 auto;border-radius:0}
+#modal[data-kind="phrase"] #modal-title{padding:10px 20px 0;font-size:.95rem;text-align:center;color:var(--muted)}
+#modal[data-kind="phrase"] #modal-body{display:flex;flex-direction:column;justify-content:center;padding:16px 20px;overflow-y:auto}
+#modal[data-kind="phrase"] #modal-body .orig{margin:0;font-size:clamp(2.1rem,11vw,3.6rem);line-height:1.25;font-weight:800;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+#modal[data-kind="phrase"] #modal-close{min-height:52px;margin:10px 20px calc(14px + env(safe-area-inset-bottom))}
+/* ---------- Офлайн-пакет ---------- */
+#offline-panel{flex:none;position:relative;z-index:25;margin:10px 16px 0;padding:9px 12px;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 1px 2px rgba(60,40,20,.05);animation:op-in .35s ease}
+#offline-panel[hidden]{display:none}
+#offline-panel.is-ok{background:var(--ok-soft);border-color:#bcd9c6}
+#offline-panel.is-warn{background:var(--warn-soft);border-color:#e6d3a8}
+@keyframes op-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.op-row{display:flex;align-items:center;gap:10px}
+.op-ico{flex:none;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent)}
+.is-ok .op-ico{background:rgba(31,92,58,.14);color:var(--ok)}
+.is-warn .op-ico{background:rgba(168,114,12,.14);color:var(--warn)}
+.op-txt{flex:1;min-width:0;font-size:.79rem;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.op-txt small{display:block;font-weight:500;color:var(--muted);font-size:.71rem;margin-top:1px}
+.op-btn{flex:none;min-height:34px;padding:6px 11px;border:0;border-radius:9px;background:var(--accent);color:#fff;font-weight:700;font-size:.76rem;white-space:nowrap}
+.op-btn:active{filter:brightness(.95)}
+.op-btn:disabled{opacity:.55;cursor:default}
+.op-ghost{flex:none;min-height:34px;padding:6px 10px;border:1px solid var(--border);border-radius:9px;background:transparent;color:var(--muted);font-weight:700;font-size:.76rem;white-space:nowrap}
+.op-ghost:hover{border-color:var(--accent);color:var(--accent)}
+#offline-panel progress{margin:8px 0 0;height:6px}
+.op-list{margin-top:8px;font-size:.74rem}
+.op-list summary{cursor:pointer;font-weight:700;list-style:none;padding:3px 0;color:var(--warn)}
+.op-list.is-absent summary{color:var(--muted)}
+.op-list summary::-webkit-details-marker{display:none}
+.op-list ul{margin:6px 0 0;padding:0;list-style:none;max-height:132px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.op-list ul::-webkit-scrollbar{width:7px}
+.op-list ul::-webkit-scrollbar-track{background:transparent}
+.op-list ul::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+.op-list li{padding:3px 0;color:var(--muted);overflow-wrap:anywhere}
+.op-list code{background:rgba(42,33,28,.07);padding:1px 6px;border-radius:6px}
+.op-list .op-ghost{margin-top:8px}
+/* ---------- Баннер PWA ---------- */
+#pwa-banner{flex:none;position:relative;z-index:24;display:flex;align-items:center;gap:10px;margin:8px 16px 0;padding:9px 12px;background:var(--surface);border:1px solid var(--border);border-radius:14px;animation:op-in .35s ease}
+#pwa-banner[hidden]{display:none}
+#pwa-banner .pwa-ico{flex:none;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent)}
+#pwa-banner .pwa-txt{flex:1;min-width:0;font-size:.79rem;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+#pwa-banner .pwa-txt small{display:block;font-weight:500;color:var(--muted);font-size:.71rem;margin-top:1px}
+#pwa-banner .pwa-act{flex:none;min-height:34px;padding:6px 11px;border:0;border-radius:9px;background:var(--accent);color:#fff;font-weight:700;font-size:.76rem}
+#pwa-banner .pwa-x{flex:none;width:30px;height:30px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:1rem;line-height:1}
+@media(min-width:480px){body{box-shadow:0 0 0 1px rgba(80,60,40,.08),0 12px 40px rgba(60,40,20,.10)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.place-card:hover{transform:none}}
+</style>
+</head>
+<body data-country="china">
+<header class="app-header">
+<h1 class="app-title">Восточный компас</h1>
+<div class="header-actions">
+<select id="country" aria-label="Страна и город">
+<option value="china">Китай · Пекин</option>
+<option value="vietnam">Вьетнам · Ханой</option>
+</select>
+<button id="about" type="button">О проекте</button>
+<button id="offline-chip" type="button" aria-label="Офлайн-пакет" title="Офлайн-пакет" aria-expanded="false">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>
+</button>
+</div>
+</header>
+<div id="cover">
+<img id="cover-img" alt="" hidden>
+<svg id="cover-mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"/><path d="M32 10 L37 32 L32 54 L27 32 Z" fill="rgba(255,255,255,.75)"/><path d="M10 32 L32 27 L54 32 L32 37 Z" fill="rgba(255,255,255,.35)"/><circle cx="32" cy="32" r="3" fill="rgba(255,255,255,.9)"/></svg>
+<span id="cover-caption"></span>
+</div>
+<section id="offline-panel" hidden aria-label="Офлайн-пакет"></section>
+<div id="pwa-banner" hidden role="status" aria-live="polite"></div>
+<main id="view"></main>
+<div id="status" role="status" aria-live="polite"></div>
+<nav id="tabbar" aria-label="Разделы">
+<button type="button" data-tab="phrases" class="active">Фразы</button>
+<button type="button" data-tab="routes">Маршрут</button>
+<button type="button" data-tab="etiquette">Этикет</button>
+<button type="button" data-tab="quiz">Квиз</button>
+</nav>
+<p class="app-footer">Контент подготовлен с помощью ИИ и проверен командой проекта</p>
+<dialog id="modal" aria-labelledby="modal-title">
+<h2 id="modal-title"></h2>
+<div id="modal-body"></div>
+<button id="modal-close" type="button">Закрыть</button>
+</dialog>
+<script type="application/json" id="app-data">{
+"china":{"phrases":[
+{"category":"Приветствие","ru":"Здравствуйте","orig":"你好","translit":"nǐ hǎo","note":"Нейтральное приветствие, уместно почти везде."},
+{"category":"Приветствие","ru":"Спасибо","orig":"谢谢","translit":"xièxie","note":"Универсальная благодарность; в сфере услуг говорят часто."},
+{"category":"Приветствие","ru":"До свидания","orig":"再见","translit":"zàijiàn","note":"Нейтральное прощание, подходит в большинстве ситуаций."},
+{"category":"Транспорт","ru":"Где метро?","orig":"地铁在哪里？","translit":"Dìtiě zài nǎlǐ?","note":"Спросите прохожего; полезно показать карту."},
+{"category":"Транспорт","ru":"Остановите здесь, пожалуйста","orig":"请在这里停车","translit":"Qǐng zài zhèlǐ tíngchē","note":"Стандартная фраза для такси. Для мягкости можно добавить 一下: 请在这里停一下."},
+{"category":"Транспорт","ru":"Сколько стоит билет?","orig":"票多少钱？","translit":"Piào duōshǎo qián?","note":"Вопрос о цене билета; уместен в кассе."},
+{"category":"Кафе","ru":"Меню, пожалуйста","orig":"请给我菜单","translit":"Qǐng gěi wǒ càidān","note":"Вежливая просьба в ресторане или кафе."},
+{"category":"Кафе","ru":"Это острое?","orig":"这个辣吗？","translit":"Zhège là ma?","note":"Спросите об остроте; многие блюда в Китае могут быть очень острыми."},
+{"category":"Кафе","ru":"Счёт, пожалуйста","orig":"买单，谢谢","translit":"Mǎidān, xièxie","note":"Разговорный способ попросить счёт; уместно в кафе."},
+{"category":"Покупки","ru":"Сколько это стоит?","orig":"这个多少钱？","translit":"Zhège duōshǎo qián?","note":"Частый вопрос о цене в магазинах и на рынках."},
+{"category":"Покупки","ru":"Можно оплатить картой?","orig":"可以刷卡吗？","translit":"Kěyǐ shuākǎ ma?","note":"Спросите об оплате картой; не все ларьки принимают."},
+{"category":"Покупки","ru":"Слишком дорого","orig":"太贵了","translit":"Tài guì le","note":"Мягкий торг; говорите вежливо и с улыбкой."},
+{"category":"Помощь","ru":"Помогите, пожалуйста","orig":"请帮帮我","translit":"Qǐng bāngbang wǒ","note":"Вежливая просьба о помощи; уместна к прохожим."},
+{"category":"Помощь","ru":"Я не понимаю","orig":"我听不懂","translit":"Wǒ tīng bù dǒng","note":"Скажите, если речь слишком быстрая; можно попросить повторить."},
+{"category":"Помощь","ru":"Вы говорите по-английски?","orig":"你会说英语吗？","translit":"Nǐ huì shuō Yīngyǔ ma?","note":"Английский вне отелей понимают не всегда."}
+],"mar":[
+{"day":1,"title":"Императорский Пекин","locations":[
+{"time":"09:00","title":"Площадь Тяньаньмэнь (天安门广场)","tip":"Начните с центра, обратите внимание на симметрию имперской оси и архитектуру ворот.","etiquette_tip":"Соблюдайте тишину, не мусорьте, относитесь к месту с уважением."},
+{"time":"12:00","title":"Запретный город (故宫)","tip":"Двигайтесь строго с юга на север, изучая иерархию дворов и цветовую символику.","etiquette_tip":"Не трогайте исторические экспонаты, уважайте зоны закрытые для посещения."},
+{"time":"15:00","title":"Парк Цзиншань (景山公园)","tip":"Поднимитесь на холм для панорамы: это классический пример фэншуй императорской планировки.","etiquette_tip":"Не забирайтесь на ограждения, уважайте местных жителей, занимающихся тайцзи."},
+{"time":"18:00","title":"Район хутунов у Башни Барабана (鼓楼一带)","tip":"Прогуляйтесь по узким улочкам, чтобы увидеть традиционную серую застройку и быт.","etiquette_tip":"Не фотографируйте жителей без спроса, не заходите в частные дворы."}
+]},
+{"day":2,"title":"Культурный и литературный Восток","locations":[
+{"time":"09:00","title":"Храм Конфуция и Гоцзыцзянь (孔庙和国子监)","tip":"Неочевидная точка: изучите стелы с именами конфуцианских ученых и структуру имперской академии.","etiquette_tip":"Ведите себя сдержанно, это место поклонения и исторической памяти, а не аттракцион."},
+{"time":"12:00","title":"Тибетский буддийский храм Юнхэгун (雍和宫)","tip":"Проследите синтез ханьской и тибетской архитектурных традиций, обратите внимание на сандалового Будду.","etiquette_tip":"Обходите ступы и алтари по часовой стрелке, не указывайте на статуи пальцем."},
+{"time":"15:00","title":"Парк Дитань (地坛公园)","tip":"Литературная точка: парк описан Ши Тешэнем, идеален для созерцания и понимания китайской лирики.","etiquette_tip":"Не шумите, уважайте личное пространство гуляющих, не рвите растения."},
+{"time":"18:00","title":"Традиционная чайная (茶馆)","tip":"Завершите день чаепитием. Как выбрать чайную: ищите на карте 茶馆 или 茶楼 рядом с 地坛公园; смотрите меню с понятной ценой за чайник или за человека (人均), возможность попробовать чай перед заказом и местных гостей за столиками. Обходите места с зазывалами и «церемонией» без прайса. Из старейших пекинских сетей присмотритесь к «Уфу» (五福茶艺馆) — ближайшую к парку точку и часы работы уточните на карте.","etiquette_tip":"Когда вам наливают чай, постучите пальцами по столу в знак благодарности."}
+]}
+],"etic":[
+{"type":"do","title":"Оставляйте чаевые только гидам и в отелях","explanation":"В обычных ресторанах, такси и кафе чаевые не ожидают: вам могут вернуть деньги, решив, что вы ошиблись. Исключение — частные гиды и пятизвёздочные отели."},
+{"type":"do","title":"Обращайтесь по фамилии с «господин/госпожа»","explanation":"К незнакомым взрослым принято обращаться «先生/女士» (господин/госпожа), часто с фамилией; это вежливо."},
+{"type":"do","title":"В храмах уточняйте, можно ли фотографировать","explanation":"Во многих храмах внутри залов фото статуй Будды запрещено; ищите таблички или спрашивайте."},
+{"type":"do","title":"Спокойно реагируйте на просьбы о совместном фото","explanation":"Если к вам подойдёт местный житель с просьбой потрогать волосы или руку и сфотографироваться вместе — не удивляйтесь: для многих это символ удачи и редкая встреча с иностранцем. Улыбнитесь или спокойно откажитесь, если вам некомфортно."},
+{"type":"dont","title":"Не втыкайте палочки вертикально в рис","explanation":"Вертикальные палочки в рисе напоминают благовония на похоронах — это табу. Кладите палочки на подставку или поперёк миски."},
+{"type":"dont","title":"Не настаивайте на оплате счёта, если вас пригласили","explanation":"В Китае платит тот, кто пригласил. Можно один раз вежливо предложить оплату, но не спорьте: хозяину важно проявить гостеприимство. Ответить приглашением позже — хороший тон."}
+],"cviz":[
+{"question":"Что лучше не дарить китайскому коллеге?","options":["Чай","Часы","Фрукты"],"correct_index":1,"explanation":"«Часы» (送钟) звучат как «проводить в последний путь»; подарок воспринимается как пожелание смерти."},
+{"question":"В гостях в китайской квартире что сделать с обувью?","options":["Оставить как есть","Снять у порога","Надеть бахилы"],"correct_index":1,"explanation":"В жилых домах принято разуваться у входа; это гигиена и уважение к хозяевам, часто вам дадут тапочки."},
+{"question":"В пекинском метро что обычно не делают?","options":["Едят и пьют","Читают","Слушают музыку в наушниках"],"correct_index":0,"explanation":"Во многих городах Китая в метро запрещены еда и напитки; это правило часто указано в вагонах и на станциях."}
+]},
+"vietnam":{"phrases":[
+{"category":"Приветствие","ru":"Здравствуйте","orig":"Xin chào","translit":"xin chao","note":"Нейтральное приветствие. К мужчине примерно вашего возраста или чуть старше добавьте anh, к женщине — chị: «Xin chào anh» / «Xin chào chị»."},
+{"category":"Приветствие","ru":"Спасибо","orig":"Cảm ơn","translit":"cam on","note":"Универсальная благодарность; ответ — không có gì."},
+{"category":"Приветствие","ru":"До свидания","orig":"Tạm biệt","translit":"tam biet","note":"Нейтральное прощание; также используется xin chào."},
+{"category":"Транспорт","ru":"Сколько это стоит?","orig":"Bao nhiêu tiền?","translit":"bao nhieu tien","note":"В такси уточняйте цену до поездки; фраза нейтральна."},
+{"category":"Транспорт","ru":"Отвезите меня по этому адресу","orig":"Cho tôi đến địa chỉ này","translit":"cho toi den dia chi nay","note":"Покажите водителю адрес на вьетнамском. Водителя-мужчину примерно вашего возраста или чуть старше называйте anh, женщину — chị."},
+{"category":"Транспорт","ru":"Остановитесь здесь, пожалуйста","orig":"Dừng lại ở đây, làm ơn","translit":"dung lai o day, lam on","note":"Вежливая просьба; làm ơn смягчает императив."},
+{"category":"Кафе","ru":"Дайте, пожалуйста, меню","orig":"Cho tôi xem thực đơn","translit":"cho toi xem thuc don","note":"В кафе достаточно указать пальцем; xem — «посмотреть»."},
+{"category":"Кафе","ru":"Я не ем острое","orig":"Tôi không ăn cay","translit":"toi khong an cay","note":"Фраза для официанта; cay — «острый», không — отрицание."},
+{"category":"Кафе","ru":"Счёт, пожалуйста","orig":"Cho tôi thanh toán","translit":"cho toi thanh toan","note":"Используйте после еды; thanh toán — «оплатить»."},
+{"category":"Покупки","ru":"Это сколько стоит?","orig":"Cái này giá bao nhiêu?","translit":"cai nay gia bao nhieu","note":"На рынке торгуйтесь мягко; giá — «цена»."},
+{"category":"Покупки","ru":"Можно дешевле?","orig":"Bớt được không?","translit":"bot duoc khong","note":"Вопрос о скидке; улыбка обязательна, тон вежливый."},
+{"category":"Покупки","ru":"Я беру это","orig":"Tôi lấy cái này","translit":"toi lay cai nay","note":"Подтверждение покупки; lấy — «брать»."},
+{"category":"Помощь","ru":"Помогите, пожалуйста","orig":"Làm ơn giúp tôi","translit":"lam on giup toi","note":"Обращение к прохожему; giúp — «помогать»."},
+{"category":"Помощь","ru":"Где туалет?","orig":"Nhà vệ sinh ở đâu?","translit":"nha ve sinh o dau","note":"В Ханое ищите табличку WC; фраза нейтральна."},
+{"category":"Помощь","ru":"Я не понимаю","orig":"Tôi không hiểu","translit":"toi khong hieu","note":"Скажите медленно; hieu — «понимать»."}
+],"mar":[
+{"day":1,"title":"Старый квартал и озеро Хаонкьем","locations":[
+{"time":"09:00","title":"Хаонкьем (озеро Возвращённого меча)","tip":"Начните с прогулки по периметру (по-вьетнамски — Hồ Hoàn Kiếm), чтобы почувствовать ритм города.","etiquette_tip":"Не шумите у храма, снимайте обувь при входе."},
+{"time":"12:00","title":"Храм Нгок Шон (Ngọc Sơn) на острове","tip":"Перейдите красный мост Тхе Хук (Thê Húc) — главный фото-символ Ханоя.","etiquette_tip":"В храме ведите себя спокойно, не указывайте пальцем на алтарь."},
+{"time":"15:00","title":"Старый квартал (Phố cổ Hà Nội)","tip":"Идите без карты, сворачивайте в переулки — там настоящая жизнь.","etiquette_tip":"Торгуйтесь мягко, улыбайтесь — это часть местной культуры."},
+{"time":"18:00","title":"Храм Батьма (Đền Bạch Mã) и дом 87 Май (87 Mã Mây)","tip":"Храм Белой Лошади — один из старейших, а дом 87 Mã Mây показывает быт купцов.","etiquette_tip":"В жилом доме-музее не трогайте экспонаты и не заходите в частные комнаты."}
+]},
+{"day":2,"title":"Храм Литературы и Западное озеро","locations":[
+{"time":"09:00","title":"Храм Литературы (Văn Miếu – Quốc Tử Giám)","tip":"Обратите внимание на стелы с именами конфуцианских учёных — это первая университетская летопись.","etiquette_tip":"В храмовых залах не разговаривайте громко и не фотографируйте алтари."},
+{"time":"12:00","title":"Мавзолей Хо Ши Мина (Lăng Chủ tịch Hồ Chí Minh) и пагода на одном столбе (Chùa Một Cột)","tip":"Мавзолей лучше посещать утром, когда меньше очередь; пагода рядом.","etiquette_tip":"В мавзолее соблюдайте тишину, руки не в карманах, одежда закрытая."},
+{"time":"15:00","title":"Пагода Чан Куок (Chùa Trấn Quốc)","tip":"Старейшая пагода Ханоя на острове Западного озера, поднимитесь на башню для вида.","etiquette_tip":"Снимайте обувь перед входом в святилище, не трогайте статуи."},
+{"time":"18:00","title":"Храм Куан Тхань (Đền Quán Thánh)","tip":"Посвящён Господину Севера, местные приходят сюда вечером; атмосфера спокойная.","etiquette_tip":"При входе в храм оставьте обувь у порога, не перебивайте молящихся."}
+]}
+],"etic":[
+{"type":"do","title":"Обращайтесь по старшинству: anh/chị/em","explanation":"Во Вьетнаме обращение зависит от возраста и пола: старший мужчина — anh, женщина — chị, младший — em. Уточните или выберите по виду."},
+{"type":"do","title":"Торгуйтесь на рынке спокойно и с улыбкой","explanation":"На рынках туристам часто называют завышенную цену. Спросите цену, предложите ниже с улыбкой; в торговых центрах обычно фиксированно."},
+{"type":"do","title":"Снимайте обувь в частном доме","explanation":"В частных домах, гомстеях (небольших гостевых домах у местных жителей) и некоторых небольших лавках обувь снимают у порога. Следуйте примеру хозяев; носки обычно допустимы."},
+{"type":"do","title":"Ешьте уличную еду в людных местах","explanation":"Выбирайте лотки с высокой проходимостью и свежей едой. Просите меньше перца; используйте выданные приборы и салфетки."},
+{"type":"dont","title":"Не показывайте подошвы и не кладите ноги","explanation":"Ступни и подошвы считаются низкой частью тела. Не направляйте ноги на людей, алтарь или старших; сидите аккуратно."},
+{"type":"dont","title":"Не фотографируйте в храмах без разрешения","explanation":"В пагодах и храмах фотографировать алтари и монахов часто нельзя. Ищите таблички, спрашивайте разрешение; в туристических местах обычно разрешена съёмка снаружи."},
+{"type":"dont","title":"Не считайте чаевые обязательными везде","explanation":"Чаевые не обязательны повсеместно. В туристических ресторанах обычно дают 5–10% при хорошем сервисе; проверьте, включён ли сбор."},
+{"type":"dont","title":"Не критикуйте еду и не отказывайтесь резко","explanation":"Еда — важная часть общения. Попробуйте хотя бы немного; если сыты, вежливо откажитесь и похвалите блюдо: «ngon»."}
+],"cviz":[
+{"question":"Как по-вьетнамски сказать «спасибо»?","options":["Xin chào","Cảm ơn","Tạm biệt"],"correct_index":1,"explanation":"«Cảm ơn» — это «спасибо». «Xin chào» — приветствие, «Tạm biệt» — прощание."},
+{"question":"Как безопаснее перейти улицу с плотным потоком мотоциклов?","options":["Быстро перебежать","Идти спокойно и предсказуемо","Ждать полной остановки потока"],"correct_index":1,"explanation":"Водители объезжают предсказуемого пешехода. Резкие движения и бег опаснее, а полной остановки потока можно не дождаться."},
+{"question":"Как вежливо подозвать официанта во Вьетнаме?","options":["Поманить указательным пальцем","Сделать лёгкий жест ладонью вниз","Свистнуть"],"correct_index":1,"explanation":"Указательный палец и свист могут восприниматься грубо. Мягкий жест ладонью вниз считается более вежливым."}
+]}
+}</script>
+<script type="application/json" id="app-media">{
+"covers":{"china":"assets/covers/china.jpg","vietnam":"assets/covers/vietnam.jpg"},
+"audio":{"china:0":"assets/audio/china_1.mp3","china:1":"assets/audio/china_2.mp3","china:2":"assets/audio/china_3.mp3","china:3":"assets/audio/china_4.mp3","china:4":"assets/audio/china_5.mp3","china:5":"assets/audio/china_6.mp3","china:6":"assets/audio/china_7.mp3","china:7":"assets/audio/china_8.mp3","china:8":"assets/audio/china_9.mp3","china:9":"assets/audio/china_10.mp3","china:10":"assets/audio/china_11.mp3","china:11":"assets/audio/china_12.mp3","china:12":"assets/audio/china_13.mp3","china:13":"assets/audio/china_14.mp3","china:14":"assets/audio/china_15.mp3","vietnam:0":"assets/audio/Vietnam_01.mp3","vietnam:1":"assets/audio/Vietnam_02.mp3","vietnam:2":"assets/audio/Vietnam_03.mp3","vietnam:3":"assets/audio/Vietnam_04.mp3","vietnam:4":"assets/audio/Vietnam_05.mp3","vietnam:5":"assets/audio/Vietnam_06.mp3","vietnam:6":"assets/audio/Vietnam_07.mp3","vietnam:7":"assets/audio/Vietnam_08.mp3","vietnam:8":"assets/audio/Vietnam_09.mp3","vietnam:9":"assets/audio/Vietnam_10.mp3","vietnam:10":"assets/audio/Vietnam_11.mp3","vietnam:11":"assets/audio/Vietnam_12.mp3","vietnam:12":"assets/audio/Vietnam_13.mp3","vietnam:13":"assets/audio/Vietnam_14.mp3","vietnam:14":"assets/audio/Vietnam_15.mp3"},
+"routes":{"china:1:0":"assets/routes/china-1-1.jpg","china:1:1":"assets/routes/china-1-2.jpg","china:1:2":"assets/routes/china-1-3.jpg","china:1:3":"assets/routes/china-1-4.jpg","china:2:0":"assets/routes/china-2-1.jpg","china:2:1":"assets/routes/china-2-2.jpg","china:2:2":"assets/routes/china-2-3.jpg","china:2:3":"assets/routes/china-2-4.jpg","vietnam:1:0":"assets/routes/vietnam-1-1.jpg","vietnam:1:1":"assets/routes/vietnam-1-2.jpg","vietnam:1:2":"assets/routes/vietnam-1-3.jpg","vietnam:1:3":"assets/routes/vietnam-1-4.jpg","vietnam:2:0":"assets/routes/vietnam-2-1.jpg","vietnam:2:1":"assets/routes/vietnam-2-2.jpg","vietnam:2:2":"assets/routes/vietnam-2-3.jpg","vietnam:2:3":"assets/routes/vietnam-2-4.jpg"}
+}</script>
+<script>(function () {
+'use strict';
+var DATA=null,MEDIA={covers:{},audio:{},routes:{}};
+var NO_AUDIO_MESSAGE='Для этой фразы нет офлайн-озвучки. Можно показать текст собеседнику';
+var STORAGE_VERSION='orient:v1',PHOTO_EXTENSIONS=['jpg','jpeg','png','webp'],AUDIO_EXTENSIONS=['mp3','ogg','m4a','wav'];
+var photoSeq=0,audioResolved={},currentAudio=null,speechToken=0,lastFocused=null,routeMemory={};
+var state={country:'china',tab:'phrases',phraseQuery:'',phraseCategory:'all',routeDay:0,etiquetteFilter:'all',quiz:null};
+try{var saved=localStorage.getItem('orient:audio-resolved');if(saved)audioResolved=JSON.parse(saved)||{}}catch(e){}
+function saveResolved(){try{localStorage.setItem('orient:audio-resolved',JSON.stringify(audioResolved))}catch(e){}}
+function isAbsentPath(p){try{var s=window.__pwaAbsent;if(!s||typeof s.has!=='function')return false;return s.has(String(p).replace(/^\.\//,''))}catch(e){return false}}
+function el(t,c){var n=document.createElement(t);if(c)n.className=c;return n}
+function setStatus(m){var n=document.getElementById('status');if(n)n.textContent=m||''}
+function parseJsonText(id){var n=document.getElementById(id);if(!n)return null;try{return JSON.parse(n.textContent)}catch(e){return null}}
+function loadData(){DATA=parseJsonText('app-data');if(DATA&&(typeof DATA!=='object'||!DATA.china||!DATA.vietnam))DATA=null;var m=parseJsonText('app-media');if(m&&typeof m==='object')MEDIA=m;if(!MEDIA.covers||typeof MEDIA.covers!=='object')MEDIA.covers={};if(!MEDIA.audio||typeof MEDIA.audio!=='object')MEDIA.audio={};if(!MEDIA.routes||typeof MEDIA.routes!=='object')MEDIA.routes={}}
+function makeEmptyCard(t){var c=el('div','card'),p=document.createElement('p');p.textContent=t;c.appendChild(p);return c}
+function makeChip(l,a,f){var b=document.createElement('button');b.type='button';b.className='chip'+(a?' active':'');b.textContent=l;if(typeof f==='function')b.addEventListener('click',f);return b}
+function normalizeForSearch(v){if(v===null||v===undefined)return'';var s=String(v).toLowerCase().replace(/đ/g,'d');if(typeof s.normalize==='function')s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');return s}
+function photoCandidates(p){if(typeof p!=='string'||!p.trim())return[];var c=p.trim();if(isAbsentPath(c))return[];var b=c.replace(/\.[a-z0-9]+$/i,''),l=[c];if(!navigator.onLine)return l;for(var i=0;i<PHOTO_EXTENSIONS.length;i++){var x=b+'.'+PHOTO_EXTENSIONS[i];if(l.indexOf(x)===-1)l.push(x)}return l}
+function loadPhoto(img,path,done){var cs=photoCandidates(path),seq=++photoSeq;img.__photoSeq=seq;var i=0;
+function next(){if(img.__photoSeq!==seq)return;if(i>=cs.length){img.onerror=null;img.onload=null;if(done)done(false);return}img.src=cs[i]}
+img.onload=function(){if(img.__photoSeq!==seq)return;img.onerror=null;if(done)done(true)};
+img.onerror=function(){if(img.__photoSeq!==seq)return;i++;next()};
+if(!cs.length){if(done)done(false);return}next()}
+function makePhotoBox(path,alt,extra,hint){var box=el('div','place-photo'+(extra?' '+extra:'')),fb=el('div','photo-fallback');
+fb.setAttribute('aria-hidden','true');
+fb.innerHTML='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="35" cy="13" r="4"/><path d="M5 40h38"/><path d="M9 40l9-13 6 8 5-6 10 11"/></svg>';
+if(hint){var h=el('span','photo-hint');h.textContent=isAbsentPath(path)?'Фото не добавлено в проект':'Фото не найдено. Положите файл:';var cd=document.createElement('code');cd.textContent=String(path).replace(/^\.\//,'');fb.appendChild(h);fb.appendChild(cd)}
+box.appendChild(fb);
+if(isAbsentPath(path)){box.classList.add('is-failed');return box}
+var img=document.createElement('img');img.alt=alt||'';img.decoding='async';img.loading=extra==='is-hero'?'eager':'lazy';box.appendChild(img);
+loadPhoto(img,path,function(ok){box.classList.add(ok?'is-loaded':'is-failed');if(!ok&&img.parentNode)img.parentNode.removeChild(img)});return box}
+function getPlacePhoto(c,d,i,loc){if(loc&&typeof loc.photo==='string'&&loc.photo.trim())return loc.photo.trim();var m=(MEDIA&&MEDIA.routes)||{},v=m[c+':'+d+':'+i];if(typeof v==='string'&&v.trim())return v.trim();return'assets/routes/'+c+'-'+d+'-'+(i+1)+'.jpg'}
+function audioCandidates(country,index){var l=[];function add(p){if(typeof p==='string'&&p.trim()&&l.indexOf(p)===-1&&!isAbsentPath(p))l.push(p)}
+var key=country+':'+index;add(audioResolved[key]);add((MEDIA&&MEDIA.audio)?MEDIA.audio[key]:'');
+if(!navigator.onLine)return l;
+var n=index+1,pad=(n<10?'0':'')+n,cap=country.charAt(0).toUpperCase()+country.slice(1),names=[country,cap],nums=[String(n),pad];
+for(var a=0;a<names.length;a++)for(var b=0;b<nums.length;b++)for(var c=0;c<AUDIO_EXTENSIONS.length;c++)add('assets/audio/'+names[a]+'_'+nums[b]+'.'+AUDIO_EXTENSIONS[c]);
+return l}
+function stopAudio(){speechToken++;if(currentAudio){try{currentAudio.pause();currentAudio.currentTime=0}catch(e){}currentAudio=null}if('speechSynthesis'in window){try{window.speechSynthesis.cancel()}catch(e){}}}
+function playPhrase(phrase,index){stopAudio();setStatus('');var token=speechToken,key=state.country+':'+index,cs=audioCandidates(state.country,index),at=0;
+function tryNext(){if(token!==speechToken)return;if(at>=cs.length){speakPhrase(phrase,token);return}
+var path=cs[at++],audio=new Audio();audio.preload='auto';currentAudio=audio;var done=false;
+function fail(){if(done)return;done=true;audio.removeEventListener('error',fail);if(currentAudio===audio)currentAudio=null;try{audio.pause()}catch(e){}audio.removeAttribute('src');tryNext()}
+audio.addEventListener('error',fail);audio.addEventListener('ended',function(){if(currentAudio===audio)currentAudio=null});audio.src=path;
+var r;try{r=audio.play()}catch(e){fail();return}
+if(r&&typeof r.then==='function'){r.then(function(){if(token===speechToken){audioResolved[key]=path;saveResolved()}}).catch(function(){if(token===speechToken)fail()})}
+else{audioResolved[key]=path;saveResolved()}}
+tryNext()}
+function normalizeLang(l){return String(l||'').toLowerCase().replace(/_/g,'-')}
+function pickLocalVoice(vs,country){if(!vs||!vs.length)return null;var loc=[],i;for(i=0;i<vs.length;i++)if(vs[i]&&vs[i].localService)loc.push(vs[i]);if(!loc.length)return null;
+if(country==='china'){for(i=0;i<loc.length;i++){var l=normalizeLang(loc[i].lang);if(l==='zh-cn'||l.indexOf('zh-cn-')===0||l==='zh-hans'||l.indexOf('zh-hans-')===0||l==='cmn-hans'||l.indexOf('cmn-hans-')===0||l==='cmn-cn'||l.indexOf('cmn-cn-')===0)return loc[i]}return null}
+if(country==='vietnam'){for(i=0;i<loc.length;i++){var v=normalizeLang(loc[i].lang);if(v==='vi'||v.indexOf('vi-')===0)return loc[i]}return null}return null}
+function getVoicesAsync(cb){var s=window.speechSynthesis,vs=[];try{vs=s.getVoices()||[]}catch(e){vs=[]}if(vs.length){cb(vs);return}
+var done=false,fin=function(){if(done)return;done=true;try{s.removeEventListener('voiceschanged',fin)}catch(e){}var l=[];try{l=s.getVoices()||[]}catch(e){}cb(l)};
+try{s.addEventListener('voiceschanged',fin)}catch(e){}setTimeout(fin,1200)}
+function speakPhrase(phrase,token){if(!('speechSynthesis'in window)||typeof window.SpeechSynthesisUtterance!=='function'){if(token===speechToken)setStatus(NO_AUDIO_MESSAGE);return}
+getVoicesAsync(function(vs){if(token!==speechToken)return;var v=pickLocalVoice(vs,state.country);if(!v){setStatus(NO_AUDIO_MESSAGE);return}
+try{var u=new window.SpeechSynthesisUtterance(phrase.orig||'');u.voice=v;u.lang=v.lang||(state.country==='china'?'zh-CN':'vi-VN');u.onerror=function(){if(token===speechToken)setStatus(NO_AUDIO_MESSAGE)};window.speechSynthesis.speak(u)}catch(e){if(token===speechToken)setStatus(NO_AUDIO_MESSAGE)}})}
+function updateTabbar(){var t=document.getElementById('tabbar');if(!t)return;Array.prototype.forEach.call(t.querySelectorAll('button[data-tab]'),function(b){var a=b.dataset.tab===state.tab;b.classList.toggle('active',a);if(a)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
+function daysWord(n){var a=n%10,b=n%100;if(a===1&&b!==11)return'день';if(a>=2&&a<=4&&(b<12||b>14))return'дня';return'дней'}
+function filesWord(n){var a=n%10,b=n%100;if(a===1&&b!==11)return'файл';if(a>=2&&a<=4&&(b<12||b>14))return'файла';return'файлов'}
+function updateCover(){var cover=document.getElementById('cover'),img=document.getElementById('cover-img'),cap=document.getElementById('cover-caption');
+var city=state.country==='china'?'Пекин':'Ханой',days=((DATA&&DATA[state.country]&&DATA[state.country].mar)||[]).length||2;
+if(cap)cap.textContent=city+' · маршрут на '+days+' '+daysWord(days);
+if(!cover||!img)return;cover.classList.remove('has-photo');img.hidden=true;img.removeAttribute('src');
+var p=(MEDIA&&MEDIA.covers)?MEDIA.covers[state.country]:'';
+if(typeof p==='string'&&p.trim()&&!isAbsentPath(p))loadPhoto(img,p,function(ok){if(ok){img.hidden=false;cover.classList.add('has-photo')}else{img.hidden=true;img.removeAttribute('src')}})}
+function setCountry(c){if(c!=='china'&&c!=='vietnam')return;state.country=c;document.body.dataset.country=c;state.phraseQuery='';state.phraseCategory='all';state.routeDay=0;state.etiquetteFilter='all';state.quiz=null;stopAudio();setStatus('');updateCover();renderView()}
+function renderView(){var v=document.getElementById('view');if(!v)return;v.textContent='';
+if(!DATA){var e=el('div','card'),p=document.createElement('p');p.textContent='Не удалось прочитать базу приложения';e.appendChild(p);v.appendChild(e);updateTabbar();return}
+if(state.tab==='phrases')renderPhrases(v);else if(state.tab==='routes')renderRoutes(v);else if(state.tab==='etiquette')renderEtiquette(v);else if(state.tab==='quiz')renderQuiz(v);
+updateTabbar()}
+function renderPhrases(container){var phrases=(DATA[state.country]&&DATA[state.country].phrases)||[],cats=[];
+phrases.forEach(function(p){if(p&&p.category&&cats.indexOf(p.category)===-1)cats.push(p.category)});
+var list=document.createElement('div');list.id='phrase-list';
+var s=document.createElement('input');s.type='search';s.id='phrase-search';s.placeholder='Поиск по фразам';s.setAttribute('aria-label','Поиск по фразам');s.setAttribute('autocomplete','off');s.value=state.phraseQuery;
+s.addEventListener('input',function(){state.phraseQuery=s.value;renderPhraseList(list,phrases)});
+container.appendChild(s);
+var chips=el('div','chips'),all=makeChip('Все',state.phraseCategory==='all',function(){state.phraseCategory='all';updatePhraseChips(chips);renderPhraseList(list,phrases)});
+all.dataset.cat='all';chips.appendChild(all);
+cats.forEach(function(c){var ch=makeChip(c,state.phraseCategory===c,function(){state.phraseCategory=c;updatePhraseChips(chips);renderPhraseList(list,phrases)});ch.dataset.cat=c;chips.appendChild(ch)});
+container.appendChild(chips);container.appendChild(list);renderPhraseList(list,phrases)}
+function updatePhraseChips(c){if(!c)return;Array.prototype.forEach.call(c.children,function(ch){ch.classList.toggle('active',ch.dataset.cat===state.phraseCategory)})}
+function renderPhraseList(listEl,phrases){if(!listEl)return;listEl.textContent='';var q=normalizeForSearch(state.phraseQuery.trim()),res=[];
+phrases.forEach(function(p,i){if(!p)return;if(state.phraseCategory!=='all'&&p.category!==state.phraseCategory)return;
+if(q){var f=[p.ru,p.orig,p.translit],ok=false;for(var k=0;k<f.length;k++)if(normalizeForSearch(f[k]).indexOf(q)!==-1){ok=true;break}if(!ok)return}
+res.push({phrase:p,index:i})});
+if(!res.length){var c=el('div','card'),p=document.createElement('p');p.textContent='Ничего не найдено';c.appendChild(p);
+var a=el('div','actions'),b=document.createElement('button');b.type='button';b.className='primary';b.textContent='Сбросить';
+b.addEventListener('click',function(){state.phraseQuery='';state.phraseCategory='all';renderView()});a.appendChild(b);c.appendChild(a);listEl.appendChild(c);return}
+res.forEach(function(it){listEl.appendChild(createPhraseCard(it.phrase,it.index))})}
+function createPhraseCard(phrase,idx){var card=el('article','card'),lang=state.country==='china'?'zh-CN':'vi-VN';
+if(phrase.ru){var ru=document.createElement('p');ru.textContent=phrase.ru;card.appendChild(ru)}
+if(phrase.orig){var o=document.createElement('p');o.className='orig';o.lang=lang;o.textContent=phrase.orig;card.appendChild(o)}
+if(state.country==='china'&&phrase.translit){var t=el('p','muted');t.textContent='Пиньинь: '+phrase.translit;card.appendChild(t)}
+if(phrase.note){var n=el('p','muted');n.textContent=phrase.note;card.appendChild(n)}
+var a=el('div','actions'),show=document.createElement('button');show.type='button';show.className='primary';show.textContent='Показать местному';
+show.addEventListener('click',function(){openPhraseModal(phrase)});
+var sp=document.createElement('button');sp.type='button';sp.textContent='Озвучить';sp.addEventListener('click',function(){playPhrase(phrase,idx)});
+a.appendChild(show);a.appendChild(sp);card.appendChild(a);return card}
+function routeKey(c,d,i){return STORAGE_VERSION+':'+c+':'+d+':'+i}
+function readVisited(k){if(Object.prototype.hasOwnProperty.call(routeMemory,k))return!!routeMemory[k];try{var v=window.localStorage.getItem(k);return v==='1'||v==='true'}catch(e){return false}}
+function writeVisited(k,v){var b=!!v;routeMemory[k]=b;try{window.localStorage.setItem(k,b?'1':'0')}catch(e){}}
+function renderRoutes(container){var cd=DATA[state.country]||{},routes=cd.mar||[];
+if(!routes.length){container.appendChild(makeEmptyCard('Маршрут пока не добавлен'));return}
+if(state.routeDay<0||state.routeDay>=routes.length)state.routeDay=0;
+var route=routes[state.routeDay]||{},locations=route.locations||[];
+var dayKey=(route.day!==undefined&&route.day!==null)?String(route.day):String(state.routeDay+1);
+var chips=el('div','chips');
+routes.forEach(function(r,i){var lab='День '+((r&&r.day!==undefined&&r.day!==null)?r.day:(i+1));chips.appendChild(makeChip(lab,i===state.routeDay,function(){state.routeDay=i;renderView()}))});
+container.appendChild(chips);
+var head=el('section','card'),h2=document.createElement('h2');h2.textContent=route.title||('День '+dayKey);head.appendChild(h2);
+var note=el('p','muted');note.textContent='Время ориентировочное. Нажмите на место, чтобы открыть фото и подробности.';head.appendChild(note);
+var pr=document.createElement('progress');pr.max=locations.length||1;pr.value=0;head.appendChild(pr);
+var counter=el('p','muted');head.appendChild(counter);container.appendChild(head);
+function updateProgress(){var v=0;locations.forEach(function(l,i){if(readVisited(routeKey(state.country,dayKey,i)))v++});pr.max=locations.length||1;pr.value=v;counter.textContent='Посещено '+v+' из '+locations.length}
+if(!locations.length){var e=el('p','muted');e.textContent='Точки маршрута не добавлены.';container.appendChild(e);updateProgress();return}
+locations.forEach(function(loc,idx){
+var key=routeKey(state.country,dayKey,idx),photo=getPlacePhoto(state.country,dayKey,idx,loc);
+var card=el('article','card place-card'),headRow=el('div','place-head');
+headRow.appendChild(makePhotoBox(photo,loc.title||'','is-thumb',false));
+var ht=el('div','place-headtext');
+if(loc.time){var b=el('span','badge');b.textContent='≈ '+loc.time;ht.appendChild(b)}
+if(loc.title){var h3=document.createElement('h3');h3.textContent=loc.title;ht.appendChild(h3)}
+headRow.appendChild(ht);card.appendChild(headRow);
+if(loc.tip){var tp=el('p','muted');tp.textContent=loc.tip;card.appendChild(tp)}
+if(loc.etiquette_tip){var et=el('p','muted');et.textContent='Этикет: '+loc.etiquette_tip;card.appendChild(et)}
+var foot=el('div','place-foot'),checked=readVisited(key),label=el('label','chip'+(checked?' active':'')),cb=document.createElement('input');
+cb.type='checkbox';cb.checked=checked;
+cb.addEventListener('change',function(){writeVisited(key,cb.checked);label.classList.toggle('active',cb.checked);updateProgress()});
+label.appendChild(cb);var lt=document.createElement('span');lt.textContent='Посещено';label.appendChild(lt);
+label.addEventListener('click',function(ev){ev.stopPropagation()});foot.appendChild(label);
+var open=document.createElement('button');open.type='button';open.className='place-open';open.setAttribute('aria-haspopup','dialog');
+open.innerHTML='<span>Фото и детали</span><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>';
+function openPlace(){openPlaceModal(loc,idx,dayKey,photo,{setChecked:function(v){cb.checked=v;label.classList.toggle('active',v);updateProgress()}})}
+open.addEventListener('click',function(ev){ev.stopPropagation();openPlace()});
+foot.appendChild(open);card.appendChild(foot);
+card.addEventListener('click',function(ev){var t=ev.target;if(t&&t.closest&&t.closest('button, label, input, a'))return;openPlace()});
+container.appendChild(card)});
+updateProgress()}
+function openPlaceModal(loc,idx,dayKey,photo,sync){openModal('place',loc.title||'Достопримечательность',function(body){
+body.appendChild(makePhotoBox(photo,loc.title||'','is-hero',true));
+var meta=el('div','place-meta');
+if(loc.time){var tb=el('span','badge');tb.textContent='≈ '+loc.time;meta.appendChild(tb)}
+var db=el('span','badge badge-soft');db.textContent='День '+dayKey+' · точка '+(idx+1);meta.appendChild(db);body.appendChild(meta);
+if(loc.tip){var tp=document.createElement('p');tp.className='place-tip';tp.textContent=loc.tip;body.appendChild(tp)}
+if(loc.etiquette_tip){var et=el('div','place-etiquette'),h4=document.createElement('h4');h4.textContent='Этикет на месте';var p=document.createElement('p');p.textContent=loc.etiquette_tip;et.appendChild(h4);et.appendChild(p);body.appendChild(et)}
+var key=routeKey(state.country,dayKey,idx),checked=readVisited(key),label=el('label','chip place-visited'+(checked?' active':'')),cb=document.createElement('input');
+cb.type='checkbox';cb.checked=checked;
+cb.addEventListener('change',function(){writeVisited(key,cb.checked);label.classList.toggle('active',cb.checked);if(sync&&sync.setChecked)sync.setChecked(cb.checked)});
+label.appendChild(cb);var lt=document.createElement('span');lt.textContent='Посещено';label.appendChild(lt);body.appendChild(label)})}
+function renderEtiquette(container){var items=(DATA[state.country]&&DATA[state.country].etic)||[];
+var fs=[{key:'all',label:'Все'},{key:'do',label:'Можно'},{key:'dont',label:'Не стоит'}],chips=el('div','chips');
+fs.forEach(function(f){var ch=makeChip(f.label,state.etiquetteFilter===f.key,function(){state.etiquetteFilter=f.key;renderView()});ch.dataset.filter=f.key;chips.appendChild(ch)});
+container.appendChild(chips);
+var fl=items.filter(function(i){return i&&(state.etiquetteFilter==='all'||i.type===state.etiquetteFilter)});
+if(!fl.length){container.appendChild(makeEmptyCard('Ничего не найдено'));return}
+fl.forEach(function(i){var c=el('article','card');
+if(i.title){var h=document.createElement('h3');h.textContent=i.title;c.appendChild(h)}
+var b=el('span','badge');b.textContent=i.type==='do'?'Можно':'Не стоит';c.appendChild(b);
+if(i.explanation){var p=document.createElement('p');p.textContent=i.explanation;c.appendChild(p)}
+container.appendChild(c)})}
+function createQuizState(){return{index:0,selected:null,answered:false,score:0,finished:false}}
+function renderQuiz(container){var qs=(DATA[state.country]&&DATA[state.country].cviz)||[];
+if(!qs.length){container.appendChild(makeEmptyCard('Вопросы для квиза пока не добавлены'));return}
+if(!state.quiz)state.quiz=createQuizState();
+var quiz=state.quiz;
+if(quiz.finished){var rc=el('section','card'),rt=document.createElement('h2');rt.textContent='Результат';rc.appendChild(rt);
+var tx=document.createElement('p');tx.textContent=quiz.score+' из '+qs.length;rc.appendChild(tx);
+var ra=el('div','actions'),ag=document.createElement('button');ag.type='button';ag.className='primary';ag.textContent='Пройти заново';
+ag.addEventListener('click',function(){state.quiz=createQuizState();renderView()});ra.appendChild(ag);rc.appendChild(ra);container.appendChild(rc);return}
+var q=qs[quiz.index]||{},card=el('section','card'),pr=document.createElement('progress');pr.max=qs.length;pr.value=quiz.index;card.appendChild(pr);
+var ct=el('p','muted');ct.textContent='Вопрос '+(quiz.index+1)+' из '+qs.length;card.appendChild(ct);
+var qt=document.createElement('h2');qt.textContent=q.question||'';card.appendChild(qt);
+(q.options||[]).forEach(function(opt,i){var b=document.createElement('button');b.type='button';b.className='quiz-option';b.textContent=opt;
+if(quiz.answered){b.disabled=true;if(i===quiz.selected)b.classList.add('active')}
+else b.addEventListener('click',function(){if(quiz.answered)return;quiz.selected=i;quiz.answered=true;if(i===q.correct_index)quiz.score++;renderView()});
+card.appendChild(b)});
+if(quiz.answered){var v=el('p','badge');v.textContent=quiz.selected===q.correct_index?'Верно':'Неверно';card.appendChild(v);
+if(q.explanation){var ex=el('p','muted');ex.textContent=q.explanation;card.appendChild(ex)}
+var a=el('div','actions'),nb=document.createElement('button');nb.type='button';nb.className='primary';nb.textContent='Далее';
+nb.addEventListener('click',function(){if(quiz.index>=qs.length-1)quiz.finished=true;else{quiz.index++;quiz.selected=null;quiz.answered=false}renderView()});
+a.appendChild(nb);card.appendChild(a)}
+container.appendChild(card)}
+function openModal(kind,title,build){var m=document.getElementById('modal'),t=document.getElementById('modal-title'),b=document.getElementById('modal-body');
+if(!m||!t||!b)return;lastFocused=document.activeElement;m.dataset.kind=kind;t.textContent=title||'';b.textContent='';
+if(typeof build==='function')build(b);
+if(typeof m.showModal==='function'){if(!m.open)m.showModal()}else m.setAttribute('open','')}
+function closeModal(){var m=document.getElementById('modal');if(!m)return;if(typeof m.close==='function'&&m.open)m.close();else{m.removeAttribute('open');restoreFocus()}}
+function restoreFocus(){var t=lastFocused;lastFocused=null;if(t&&typeof t.focus==='function'&&document.contains(t)){try{t.focus()}catch(e){}}}
+function openPhraseModal(p){var lang=state.country==='china'?'zh-CN':'vi-VN';
+openModal('phrase','Покажите собеседнику',function(b){var o=document.createElement('p');o.className='orig';o.lang=lang;o.textContent=p.orig||'';b.appendChild(o);
+if(p.ru){var r=document.createElement('p');r.textContent=p.ru;b.appendChild(r)}})}
+function openAbout(){openModal('about','О проекте',function(b){
+['Это учебный справочник для первых дней в Пекине и Ханое: фразы, маршрут, этикет и небольшой квиз.',
+'Контент подготовлен с помощью ИИ и проверен студентами.',
+'Приложение не отправляет поисковые запросы и отметки: прогресс хранится только в вашем браузере.',
+'Актуальные условия посещения мест уточняйте на официальных ресурсах.'].forEach(function(t){var p=document.createElement('p');p.textContent=t;b.appendChild(p)})})}
+function init(){loadData();
+var sel=document.getElementById('country');
+if(sel){sel.value=state.country;sel.addEventListener('change',function(){setCountry(sel.value)})}
+var ab=document.getElementById('about');if(ab)ab.addEventListener('click',openAbout);
+var tb=document.getElementById('tabbar');
+if(tb)tb.addEventListener('click',function(e){var t=e.target,btn=null;
+while(t&&t!==tb){if(t.tagName==='BUTTON'&&t.dataset&&t.dataset.tab){btn=t;break}t=t.parentNode}
+if(!btn)return;state.tab=btn.dataset.tab;if(state.tab==='quiz'&&!state.quiz)state.quiz=createQuizState();renderView()});
+var cb=document.getElementById('modal-close');if(cb)cb.addEventListener('click',closeModal);
+var m=document.getElementById('modal');if(m)m.addEventListener('close',restoreFocus);
+window.addEventListener('pwa:absent',function(){updateCover();if(state.tab==='routes')renderView()});
+document.body.dataset.country=state.country;updateCover();renderView()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();</script>
+<script>
+(function () {
+'use strict';
+var COLORS={china:'#b5502a',vietnam:'#1f5c3a'},LS_INSTALL='orient:pwa:install-dismissed',LS_IOS='orient:pwa:ios-dismissed',LS_ABSENT='orient:pwa:absent';
+var deferredPrompt=null,refreshing=false,registration=null,autoStarted=false,manualOpen=false,flashTimer=0,flashComplete=false;
+var pkg={state:'idle',total:0,cached:0,missing:[],absent:[],done:0};
+window.__pwaAbsent=new Set();
+try{var savedAbsent=JSON.parse(localStorage.getItem(LS_ABSENT)||'[]');if(Array.isArray(savedAbsent))savedAbsent.forEach(function(u){window.__pwaAbsent.add(String(u).replace(/^\.\//,''))})}catch(e){}
+var OP_ICONS={
+box:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>',
+check:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+warn:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4"/><circle cx="12" cy="17.4" r="1" fill="currentColor"/></svg>',
+offline:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20"/><path d="M5 12a11 11 0 0 1 5.2-2.8"/><path d="M12 5c3.5 0 6.7 1.3 9 3.5"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/></svg>',
+install:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg>',
+share:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><rect x="4" y="12" width="16" height="9" rx="2"/></svg>',
+refresh:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>'};
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k){try{localStorage.setItem(k,'1')}catch(e){}}
+function filesWord(n){var a=n%10,b=n%100;if(a===1&&b!==11)return'файл';if(a>=2&&a<=4&&(b<12||b>14))return'файла';return'файлов'}
+function syncAbsent(list){
+var next=new Set();(list||[]).forEach(function(u){next.add(String(u).replace(/^\.\//,''))});
+var changed=next.size!==window.__pwaAbsent.size;
+if(!changed){next.forEach(function(u){if(!window.__pwaAbsent.has(u))changed=true})}
+window.__pwaAbsent=next;
+try{localStorage.setItem(LS_ABSENT,JSON.stringify(Array.from(next)))}catch(e){}
+if(changed)window.dispatchEvent(new Event('pwa:absent'))}
+function activeWorker(){return (registration&&(registration.active||registration.waiting||registration.installing))||navigator.serviceWorker.controller}
+function request(msg,timeout){return new Promise(function(resolve){
+var w=activeWorker();if(!w){resolve(null);return}
+var ch=new MessageChannel(),settled=false;
+ch.port1.onmessage=function(e){if(settled)return;settled=true;resolve(e.data)};
+try{w.postMessage(msg,[ch.port2])}catch(e){resolve(null);return}
+setTimeout(function(){if(!settled){settled=true;resolve(null)}},timeout||20000)})}
+function chipLabel(){
+if(pkg.state==='complete')return 'Офлайн-пакет готов: '+pkg.cached+' '+filesWord(pkg.cached)+(pkg.absent.length?' · '+pkg.absent.length+' нет в проекте':'');
+if(pkg.state==='downloading')return 'Загрузка офлайн-пакета: '+pkg.done+' из '+pkg.total;
+if(pkg.state==='checking')return 'Проверяю офлайн-пакет';
+if(pkg.state==='partial')return 'Сохранено '+pkg.cached+' из '+pkg.total+' — открыть подробности';
+return 'Офлайн-пакет'}
+function renderPkg(){
+var p=document.getElementById('offline-panel'),chip=document.getElementById('offline-chip');
+if(chip){
+chip.classList.remove('is-ready','is-busy','is-partial');
+if(pkg.state==='complete')chip.classList.add('is-ready');
+else if(pkg.state==='downloading'||pkg.state==='checking')chip.classList.add('is-busy');
+else if(pkg.state==='partial')chip.classList.add('is-partial');
+chip.innerHTML=pkg.state==='complete'?OP_ICONS.check:(pkg.state==='partial'?OP_ICONS.warn:OP_ICONS.box);
+chip.setAttribute('aria-label',chipLabel());chip.title=chipLabel();
+chip.setAttribute('aria-expanded',manualOpen?'true':'false')}
+if(!p)return;
+var busy=pkg.state==='downloading'||pkg.state==='checking';
+var visible=pkg.state!=='idle'&&(manualOpen||busy||pkg.state==='partial'||flashComplete);
+if(!visible){p.hidden=true;return}
+p.hidden=false;p.textContent='';p.classList.remove('is-ok','is-warn');
+var row=document.createElement('div');row.className='op-row';
+var ico=document.createElement('span');ico.className='op-ico';
+var txt=document.createElement('span');txt.className='op-txt';
+var sub=document.createElement('small');
+if(pkg.state==='checking'){ico.innerHTML=OP_ICONS.box;txt.textContent='Проверяю офлайн-пакет…';sub.textContent='Считаю сохранённые файлы'}
+else if(pkg.state==='downloading'){ico.innerHTML=OP_ICONS.box;txt.textContent='Скачиваю всё для офлайн… '+pkg.done+' / '+pkg.total;sub.textContent='Сохранено '+pkg.cached+(pkg.missing.length?', ошибок '+pkg.missing.length:'')}
+else if(pkg.state==='complete'){p.classList.add('is-ok');ico.innerHTML=OP_ICONS.check;txt.textContent='Офлайн-пакет готов';
+sub.textContent='Сохранено '+pkg.cached+' '+filesWord(pkg.cached)+(pkg.absent.length?' · '+pkg.absent.length+' нет в проекте — они не нужны':' · интернет не нужен')}
+else{p.classList.add('is-warn');ico.innerHTML=navigator.onLine?OP_ICONS.warn:OP_ICONS.offline;
+txt.textContent='Сохранено '+pkg.cached+' из '+pkg.total;
+sub.textContent=navigator.onLine?'Нажми «Дозагрузить», чтобы скачать остальное':'Нет сети. Подключись к интернету и дозагрузи остаток'}
+txt.appendChild(sub);row.appendChild(ico);row.appendChild(txt);
+if(pkg.state==='complete'){
+var rf=document.createElement('button');rf.type='button';rf.className='op-ghost';rf.textContent='Обновить';
+rf.addEventListener('click',function(){startDownload(true)});row.appendChild(rf)}
+else{
+var act=document.createElement('button');act.type='button';act.className='op-btn';
+act.textContent=pkg.state==='downloading'?'Идёт загрузка…':(pkg.cached?'Дозагрузить':'Скачать всё');
+act.disabled=busy||!navigator.onLine;
+act.addEventListener('click',function(){startDownload(false)});row.appendChild(act)}
+var x=document.createElement('button');x.type='button';x.className='op-ghost';x.textContent='Скрыть';
+x.addEventListener('click',function(){manualOpen=false;flashComplete=false;clearTimeout(flashTimer);renderPkg()});row.appendChild(x);
+p.appendChild(row);
+if(pkg.state==='downloading'){var pr=document.createElement('progress');pr.max=pkg.total||1;pr.value=pkg.done;p.appendChild(pr)}
+if(pkg.state==='partial'&&pkg.missing.length){
+var d=document.createElement('details');d.className='op-list';
+var s=document.createElement('summary');s.textContent='Не сохранено: '+pkg.missing.length+' — посмотреть список';
+var ul=document.createElement('ul');
+pkg.missing.slice(0,80).forEach(function(u){var li=document.createElement('li');var c=document.createElement('code');c.textContent=String(u).replace(/^\.\//,'');li.appendChild(c);ul.appendChild(li)});
+d.appendChild(s);d.appendChild(ul);p.appendChild(d)}
+if(pkg.absent.length&&(manualOpen||pkg.state==='complete')){
+var da=document.createElement('details');da.className='op-list is-absent';
+var sa=document.createElement('summary');sa.textContent='Нет в проекте: '+pkg.absent.length+' — пропускаются';
+var ua=document.createElement('ul');
+pkg.absent.slice(0,80).forEach(function(u){var li=document.createElement('li');var c=document.createElement('code');c.textContent=String(u).replace(/^\.\//,'');li.appendChild(c);ua.appendChild(li)});
+da.appendChild(sa);da.appendChild(ua);
+var rc=document.createElement('button');rc.type='button';rc.className='op-ghost';rc.textContent='Проверить снова';
+rc.disabled=!navigator.onLine;
+rc.addEventListener('click',function(){pkg.state='checking';renderPkg();request({type:'RECHECK_ABSENT'},300000).then(function(st){if(st)applyStatus(st)})});
+da.appendChild(rc);p.appendChild(da)}}
+function applyStatus(st){
+if(!st)return;
+var wasComplete=pkg.state==='complete';
+pkg.total=st.total||0;pkg.cached=st.cached||0;pkg.missing=st.missing||[];pkg.absent=st.absent||[];pkg.done=pkg.cached;
+pkg.state=pkg.missing.length?'partial':'complete';
+syncAbsent(pkg.absent);
+if(pkg.state==='complete'&&!wasComplete){flashComplete=true;clearTimeout(flashTimer);flashTimer=setTimeout(function(){flashComplete=false;renderPkg()},3200)}
+if(pkg.state!=='complete'){flashComplete=false;clearTimeout(flashTimer)}
+renderPkg();
+if(pkg.missing.length&&navigator.onLine&&!autoStarted){autoStarted=true;startDownload(false)}}
+function refreshStatus(){pkg.state='checking';renderPkg();request({type:'GET_STATUS'}).then(function(st){if(st)applyStatus(st);else{pkg.state='idle';renderPkg()}})}
+function startDownload(force){
+if(!navigator.onLine){renderPkg();return}
+pkg.state='downloading';pkg.done=pkg.cached;renderPkg();
+request({type:'PRECACHE_ALL',force:!!force},600000).then(function(st){if(st)applyStatus(st)})}
+var banner=null,hideTimer=0;
+function showBanner(o){
+var b=document.getElementById('pwa-banner');if(!b)return;banner=b;clearTimeout(hideTimer);b.textContent='';
+var i=document.createElement('span');i.className='pwa-ico';i.innerHTML=OP_ICONS[o.icon]||OP_ICONS.box;
+var t=document.createElement('span');t.className='pwa-txt';t.textContent=o.text;
+if(o.sub){var s=document.createElement('small');s.textContent=o.sub;t.appendChild(s)}
+b.appendChild(i);b.appendChild(t);
+if(o.action){var a=document.createElement('button');a.type='button';a.className='pwa-act';a.textContent=o.action;a.addEventListener('click',o.onAction);b.appendChild(a)}
+if(o.dismissible!==false){var x=document.createElement('button');x.type='button';x.className='pwa-x';x.setAttribute('aria-label','Скрыть');x.textContent='✕';
+x.addEventListener('click',function(){b.hidden=true;if(o.onDismiss)o.onDismiss()});b.appendChild(x)}
+b.hidden=false;if(o.autoHide)hideTimer=setTimeout(function(){b.hidden=true},o.autoHide)}
+function hideBanner(){if(banner)banner.hidden=true}
+function isStandalone(){return(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true}
+function isIOS(){var u=navigator.userAgent||'';return/iphone|ipad|ipod/i.test(u)||(/macintosh/i.test(u)&&navigator.maxTouchPoints>1)}
+function syncTheme(){var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',COLORS[document.body.dataset.country]||COLORS.china)}
+function applyParams(){var q=new URLSearchParams(location.search),c=q.get('country'),t=q.get('tab');
+if(c==='china'||c==='vietnam'){var s=document.getElementById('country');if(s&&s.value!==c){s.value=c;s.dispatchEvent(new Event('change'))}}
+if(t&&['phrases','routes','etiquette','quiz'].indexOf(t)!==-1){var b=document.querySelector('#tabbar button[data-tab="'+t+'"]');if(b)b.click()}
+if(c||t)history.replaceState(null,'',location.pathname);syncTheme()}
+function offerInstall(){if(isStandalone()||lsGet(LS_INSTALL))return;
+if(deferredPrompt){showBanner({icon:'install',text:'Установить «Восточный компас»?',sub:'Иконка на рабочем столе и работа без интернета',action:'Установить',
+onAction:function(){var p=deferredPrompt;deferredPrompt=null;hideBanner();p.prompt();p.userChoice.then(function(ch){if(ch.outcome!=='accepted')lsSet(LS_INSTALL)})},
+onDismiss:function(){lsSet(LS_INSTALL)}})}
+else if(isIOS()&&!lsGet(LS_IOS)){showBanner({icon:'share',text:'Установка на iPhone',sub:'Safari → «Поделиться» → «На экран „Домой“»',onDismiss:function(){lsSet(LS_IOS)}})}}
+function offerUpdate(w){showBanner({icon:'refresh',text:'Доступна новая версия',sub:'Обнови, чтобы получить свежие материалы',action:'Обновить',dismissible:false,
+onAction:function(){w.postMessage({type:'SKIP_WAITING'})}})}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;offerInstall()});
+window.addEventListener('appinstalled',function(){deferredPrompt=null;showBanner({icon:'check',text:'Приложение установлено',autoHide:3500,dismissible:false})});
+window.addEventListener('online',function(){renderPkg();if(pkg.missing.length)startDownload(false)});
+window.addEventListener('offline',function(){renderPkg()});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+navigator.serviceWorker.addEventListener('controllerchange',function(){if(refreshing)return;refreshing=true;location.reload()});
+navigator.serviceWorker.addEventListener('message',function(e){
+var d=e.data||{};
+if(d.type==='PRECACHE_PROGRESS'){pkg.state='downloading';pkg.total=d.total;pkg.done=d.done;pkg.cached=d.cached;renderPkg()}
+else if(d.type==='PACKAGE_STATUS'){applyStatus(d)}});
+navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(function(reg){
+registration=reg;
+function watch(w){w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller)offerUpdate(w)})}
+if(reg.waiting&&navigator.serviceWorker.controller)offerUpdate(reg.waiting);
+if(reg.installing)watch(reg.installing);
+reg.addEventListener('updatefound',function(){if(reg.installing)watch(reg.installing)});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){reg.update();refreshStatus()}});
+return navigator.serviceWorker.ready}).then(function(){refreshStatus()}).catch(function(err){console.warn('SW:',err)})}
+else if(location.protocol==='file:'){document.addEventListener('DOMContentLoaded',function(){
+showBanner({icon:'box',text:'Офлайн-режим недоступен при открытии файла',sub:'Запусти start-server.bat и открой http://localhost:8000'})})}
+document.addEventListener('DOMContentLoaded',function(){
+applyParams();renderPkg();
+var chip=document.getElementById('offline-chip');
+if(chip)chip.addEventListener('click',function(){
+manualOpen=!manualOpen;
+if(manualOpen&&pkg.state==='idle')refreshStatus();else renderPkg()});
+new MutationObserver(syncTheme).observe(document.body,{attributes:true,attributeFilter:['data-country']});
+offerInstall()});
+})();
+</script>
+</body>
+</html>
